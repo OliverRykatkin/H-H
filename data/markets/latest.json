@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-11-28T20:29:54Z",
+ "fetchedAt": "2026-11-29T07:52:36Z",
  "source": "Polymarket",
  "events": [
   {
@@ -7,26 +7,26 @@
    "title": "Nästa statsminister",
    "url": "https://polymarket.com/event/next-prime-minister-of-sweden",
    "endDate": "2027-07-01",
-   "volume": 14083283,
-   "liquidity": 1378158,
+   "volume": 14156938,
+   "liquidity": 1422195,
    "outcomes": [
     {
      "label": "Ulf Kristersson",
-     "p": 0.908,
-     "bid": 0.898,
-     "ask": 0.918
+     "p": 0.912,
+     "bid": 0.908,
+     "ask": 0.916
     },
     {
      "label": "Magdalena Andersson",
-     "p": 0.07,
-     "bid": 0.06,
-     "ask": 0.08
+     "p": 0.08,
+     "bid": 0.07,
+     "ask": 0.09
     },
     {
      "label": "Ebba Busch",
-     "p": 0.0065,
-     "bid": 0.005,
-     "ask": 0.008
+     "p": 0.005,
+     "bid": 0.004,
+     "ask": 0.006
     }
    ]
   },
@@ -35,56 +35,38 @@
    "title": "Nästa regeringskoalition",
    "url": "https://polymarket.com/event/which-coalition-will-form-the-next-swedish-government",
    "endDate": "2027-08-01",
-   "volume": 597839,
-   "liquidity": 212302,
+   "volume": 623020,
+   "liquidity": 278595,
    "outcomes": [
     {
      "label": "M + KD + L + C",
-     "p": 0.8255,
-     "bid": 0.816,
-     "ask": 0.835
+     "p": 0.9275,
+     "bid": 0.926,
+     "ask": 0.929
     },
     {
      "label": "S + MP + C",
-     "p": 0.0695,
-     "bid": 0.044,
-     "ask": 0.095
+     "p": 0.0345,
+     "bid": 0.021,
+     "ask": 0.048
     },
     {
      "label": "M + KD + L + SD",
-     "p": 0.0525,
-     "bid": 0.035,
-     "ask": 0.07
-    },
-    {
-     "label": "M + KD + L",
-     "p": 0.021,
-     "bid": 0.01,
-     "ask": 0.032
-    },
-    {
-     "label": "S + MP + C + V",
-     "p": 0.016,
-     "bid": 0.014,
-     "ask": 0.018
-    },
-    {
-     "label": "S + MP",
-     "p": 0.0085,
-     "bid": 0.004,
-     "ask": 0.013
-    },
-    {
-     "label": "S + MP + V",
-     "p": 0.0085,
-     "bid": 0.007,
-     "ask": 0.01
+     "p": 0.0295,
+     "bid": 0.015,
+     "ask": 0.044
     },
     {
      "label": "S",
-     "p": 0.0085,
-     "bid": 0.005,
-     "ask": 0.012
+     "p": 0.0055,
+     "bid": 0.003,
+     "ask": 0.008
+    },
+    {
+     "label": "S + MP + C + V",
+     "p": 0.005,
+     "bid": 0.002,
+     "ask": 0.008
     }
    ]
   }
