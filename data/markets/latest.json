@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-11-29T07:52:36Z",
+ "fetchedAt": "2026-11-29T20:49:57Z",
  "source": "Polymarket",
  "events": [
   {
@@ -7,26 +7,26 @@
    "title": "Nästa statsminister",
    "url": "https://polymarket.com/event/next-prime-minister-of-sweden",
    "endDate": "2027-07-01",
-   "volume": 14156938,
-   "liquidity": 1422195,
+   "volume": 14460648,
+   "liquidity": 1437501,
    "outcomes": [
     {
      "label": "Ulf Kristersson",
-     "p": 0.912,
-     "bid": 0.908,
-     "ask": 0.916
+     "p": 0.978,
+     "bid": 0.976,
+     "ask": 0.98
     },
     {
      "label": "Magdalena Andersson",
-     "p": 0.08,
-     "bid": 0.07,
-     "ask": 0.09
+     "p": 0.014,
+     "bid": 0.013,
+     "ask": 0.015
     },
     {
      "label": "Ebba Busch",
-     "p": 0.005,
-     "bid": 0.004,
-     "ask": 0.006
+     "p": 0.0105,
+     "bid": 0.007,
+     "ask": 0.014
     }
    ]
   },
@@ -35,38 +35,20 @@
    "title": "Nästa regeringskoalition",
    "url": "https://polymarket.com/event/which-coalition-will-form-the-next-swedish-government",
    "endDate": "2027-08-01",
-   "volume": 623020,
-   "liquidity": 278595,
+   "volume": 696368,
+   "liquidity": 425113,
    "outcomes": [
     {
      "label": "M + KD + L + C",
-     "p": 0.9275,
-     "bid": 0.926,
-     "ask": 0.929
-    },
-    {
-     "label": "S + MP + C",
-     "p": 0.0345,
-     "bid": 0.021,
-     "ask": 0.048
+     "p": 0.9865,
+     "bid": 0.984,
+     "ask": 0.989
     },
     {
      "label": "M + KD + L + SD",
-     "p": 0.0295,
-     "bid": 0.015,
-     "ask": 0.044
-    },
-    {
-     "label": "S",
-     "p": 0.0055,
+     "p": 0.006,
      "bid": 0.003,
-     "ask": 0.008
-    },
-    {
-     "label": "S + MP + C + V",
-     "p": 0.005,
-     "bid": 0.002,
-     "ask": 0.008
+     "ask": 0.009
     }
    ]
   }
