@@ -1,7 +1,7 @@
 /** Ren logik för live-läget på valnatten: pollning med paus när fliken är dold, och texter. */
 import type { EuNowcastLive, NowcastLive } from "@contracts/contracts";
 import { PARTY_NAMES } from "@contracts/constants";
-import { formatInteger, formatNumber, list } from "../text/grammar";
+import { bloc, formatInteger, formatNumber, list } from "../text/grammar";
 import { clock } from "../text/time";
 
 export const POLL_INTERVAL_MS = 45_000;
@@ -72,7 +72,7 @@ export function liveSummary(nc: NowcastLive): string {
   if (!lead || nc.nCounted === 0) return head;
   const majority = lead.seats >= 175 ? "egen majoritet" : "inte egen majoritet";
   const big = Object.entries(nc.nowcast).sort((a, b) => b[1] - a[1])[0];
-  return `${head} Enligt nowcasten får ${lead.name} ${formatInteger(lead.seats)} av 349 mandat och därmed ${majority}. ` +
+  return `${head} Enligt nowcasten får ${bloc(lead.name).name} ${formatInteger(lead.seats)} av 349 mandat och därmed ${majority}. ` +
     `Största parti är ${PARTY_NAMES[big[0]] ?? big[0]} med ${formatNumber(big[1] * 100, 1)} procent.`;
 }
 

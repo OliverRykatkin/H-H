@@ -27,6 +27,12 @@ describe("grammatik", () => {
     expect(pronoun(bloc("Högerblocket"))).toBe("det");
   });
 
+  test("block efter regeringsbildningen 2026 (D25)", () => {
+    expect(bloc("Rödgröna")).toEqual({ name: "de rödgröna", numerus: "plural", genus: "utrum" });
+    expect(bloc("Regeringspartierna").name).toBe("regeringspartierna");
+    expect(bloc("SD")).toEqual(party("SD"));
+  });
+
   test("lokala partier", () => {
     expect(pronoun(localParty("Väsbys Bästa"))).toBe("den");
     expect(pronoun(localParty("Skånepartiet"))).toBe("det");
@@ -253,6 +259,26 @@ describe("ingresser i syntetiska lägen", () => {
     expect(nationalIngress(n, s, GEN)).toContain(
       "skulle Vänsterblocket bli störst med 174 av 349 mandat, men utan egen majoritet.",
     );
+  });
+
+  test("tre block: rödgröna, regeringspartierna och SD som vågmästare", () => {
+    const n = clone(nat);
+    const s = clone(sim);
+    n.blocs = [
+      { name: "Rödgröna", parties: ["S", "V", "MP"], seats: 151, share: 41.2, pMajority: 0.2 },
+      { name: "Regeringspartierna", parties: ["M", "KD", "L", "C"], seats: 136, share: 37.5, pMajority: 0.01 },
+      { name: "SD", parties: ["SD"], seats: 62, share: 17.3, pMajority: 0 },
+    ];
+    s.blocs = { "Rödgröna": { pMajority: 0.2 }, "Regeringspartierna": { pMajority: 0.01 }, "SD": { pMajority: 0 } };
+    s.blocs["Inget block"] = { pMajority: 0.15 };
+    let t = nationalIngress(n, s, GEN);
+    expect(t).toMatch(/^Just nu är det fördel för de rödgröna\. /);
+    expect(t).toContain("Med 15 procents sannolikhet får inget av blocken egen majoritet, och då blir Sverigedemokraterna vågmästare.");
+    s.blocs["Inget block"] = { pMajority: 0.79 };
+    t = nationalIngress(n, s, GEN);
+    expect(t).toMatch(/^Med 79 procents sannolikhet får inget av blocken egen majoritet, och då blir Sverigedemokraterna vågmästare\. Om det vore val/);
+    expect(t).toContain("Om det vore val i dag skulle de rödgröna bli störst med 151 av 349 mandat, men utan egen majoritet.");
+    expect(t).toContain("I valet 2030 får de rödgröna egen majoritet med 20 procents sannolikhet");
   });
 
   test("partier under spärren: ett, flera och inga osäkra", () => {

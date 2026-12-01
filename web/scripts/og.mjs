@@ -11,7 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { HEMI_ORDER, HEMI_DOT, HEMI_NUMBER_X, HEMI_NUMBER_Y, hemicycleDots, majorityLine, wedgePaths } from "../src/lib/hemicycle.js";
+import { HEMI_ORDER, HEMI_DOT, HEMI_NUMBER_Y, hemiNumbers, hemicycleDots, majorityLine, wedgePaths } from "../src/lib/hemicycle.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const TOTAL = 349;
@@ -19,6 +19,13 @@ const INK = "#111213", MUTED = "#5c5f63", ACCENT = "#0b5cad", LEFT = "#c2405f", 
 const COLORS = { M: "#52BDEC", L: "#006AB3", C: "#009933", KD: "#000077", S: "#E8112D", V: "#AF0000", MP: "#83CF39", SD: "#DDDD00" };
 const NAMES = { M: "Moderaterna", L: "Liberalerna", C: "Centerpartiet", KD: "Kristdemokraterna", S: "Socialdemokraterna", V: "Vänsterpartiet", MP: "Miljöpartiet", SD: "Sverigedemokraterna" };
 const MONTHS = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"];
+/** En JSON-konstant ur de genererade kontrakten (contracts/ts/constants.ts, tools/gen_contracts.py). */
+const generatedConst = (name) => {
+  const src = fs.readFileSync(path.join(here, "..", "..", "contracts", "ts", "constants.ts"), "utf-8");
+  const m = src.match(new RegExp(`export const ${name}[^=]*= (\\{.*\\});`));
+  if (!m) throw new Error(`${name} saknas i contracts/ts/constants.ts`);
+  return JSON.parse(m[1]);
+};
 const VERBAL = JSON.parse(fs.readFileSync(path.join(here, "..", "..", "contracts", "verbal_scale.json"), "utf-8"));
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -63,40 +70,59 @@ function hemi({ x, y, s, seats, colors = COLORS, numbers = null, majority = fals
       text(m.lx, m.ly + 6, "175", { size: 17, weight: 700, anchor: "middle" });
   }
   if (numbers) {
-    extra += text(HEMI_NUMBER_X.left, HEMI_NUMBER_Y, String(numbers.left), { size: 54, weight: 700, fill: LEFT, anchor: "middle" }) +
-      text(HEMI_NUMBER_X.right, HEMI_NUMBER_Y, String(numbers.right), { size: 54, weight: 700, fill: RIGHT, anchor: "middle" });
+    // numbers: [{ value, color }] vänster → höger
+    const { xs, size } = hemiNumbers(numbers.length);
+    extra += numbers.map((n, i) => text(xs[i], HEMI_NUMBER_Y, String(n.value), { size, weight: 700, fill: n.color, anchor: "middle" })).join("");
   }
   return `<g transform="translate(${x - 6 * s} ${y - 6 * s}) scale(${s})"><g fill="none" stroke-linecap="round" stroke-width="${dot}">${paths}</g>${extra}</g>`;
 }
 
 const dateSv = (iso) => { const d = new Date(`${iso}T12:00:00Z`); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
 
+/** Blockfärg: release-namnet slås upp i ctx.blocColors (contracts), Tidöerans namn har fasta färger. */
+const blocColorOf = (ctx, name) => ctx.blocColors[name] ?? { Vänsterblocket: LEFT, Högerblocket: RIGHT }[name] ?? MUTED;
+/** Blocken i visningsordning (national.json-ordningen är redan vänster → höger efter blocOrder). */
+const orderedBlocs = (ctx) => [...ctx.nat.blocs].sort((a, b) => ctx.blocRank(a.name) - ctx.blocRank(b.name));
+
 function homeSvg(ctx, label) {
   const { nat } = ctx;
-  const left = nat.blocs.find((b) => b.name === "Vänsterblocket"), right = nat.blocs.find((b) => b.name === "Högerblocket");
-  const blocks = [[left, LEFT], [right, RIGHT]].map(([b, color], i) => {
-    const y0 = 232 + i * 175;
-    const parties = HEMI_ORDER.filter((p) => ctx.blocParties[b.name].includes(p));
+  const blocs = orderedBlocs(ctx);
+  let y = blocs.length > 2 ? 178 : 232;
+  const blocks = blocs.map((b) => {
+    const color = blocColorOf(ctx, b.name), y0 = y;
+    const single = b.parties.length === 1;
+    const parties = single ? [] : HEMI_ORDER.filter((p) => b.parties.includes(p));
+    const rows = Math.ceil(parties.length / 2);
     const items = parties.map((p, k) => {
-      const cx = 806 + (k % 2) * 160, cy = y0 + 48 + Math.floor(k / 2) * 34;
+      const cx = 806 + (k % 2) * 160, cy = y0 + 34 + Math.floor(k / 2) * 30;
       return `<circle cx="${cx}" cy="${cy - 8}" r="8" fill="${COLORS[p]}"/>` + text(cx + 18, cy, `${p} ${nat.seats[p] ?? 0}`, { size: 24, weight: 700 });
     }).join("");
-    return text(790, y0, b.name, { size: 30, weight: 700, fill: color }) + items +
-      text(790, y0 + 118, `${b.seats} mandat, egen majoritet i valet: ${displayPct(b.pMajority)}`, { size: 20, fill: MUTED });
+    const sumY = y0 + 34 + rows * 30 + (single ? 0 : 4);
+    y = sumY + 44;
+    const summary = single ? `${b.seats} mandat, utanför regeringen` : `${b.seats} mandat, egen majoritet i valet: ${displayPct(b.pMajority)}`;
+    return text(790, y0, single ? (NAMES[b.parties[0]] ?? b.name) : b.name, { size: 30, weight: 700, fill: color }) + items +
+      text(790, sumY, summary, { size: 20, fill: MUTED });
   }).join("");
   return frame(
     header(label) +
-    hemi({ x: 60, y: 190, s: 1.15, seats: nat.seats, numbers: { left: left.seats, right: right.seats }, majority: true }) +
+    hemi({ x: 60, y: 190, s: 1.15, seats: nat.seats, numbers: blocs.map((b) => ({ value: b.seats, color: blocColorOf(ctx, b.name) })), majority: true }) +
     blocks +
     footer(`Om det vore val i dag, uppdaterad ${dateSv(nat.referenceDate)}`));
 }
 
 function probSvg(ctx) {
   const { nat, sim } = ctx;
-  const rows = [["Vänsterblocket", LEFT], ["Högerblocket", RIGHT]].map(([name, color], i) => {
-    const p = nat.blocs.find((b) => b.name === name).pMajority, y = 320 + i * 120;
+  // Enpartiblock kan inte få egen majoritet; i stället visas "inget block" (då är det partiet som avgör).
+  const kingmaker = nat.blocs.find((b) => b.parties.length === 1);
+  const entries = [
+    ...orderedBlocs(ctx).filter((b) => b.parties.length > 1).map((b) => [b.name, blocColorOf(ctx, b.name), b.pMajority]),
+    ...(kingmaker && sim?.blocs?.["Inget block"] ? [[`Inget block (${kingmaker.name} vågmästare)`, blocColorOf(ctx, kingmaker.name), sim.blocs["Inget block"].pMajority]] : []),
+  ];
+  const step = entries.length > 2 ? 95 : 120, top = entries.length > 2 ? 305 : 320;
+  const rows = entries.map(([name, color, p], i) => {
+    const y = top + i * step;
     return text(72, y, name, { size: 34, weight: 700, fill: color }) + text(1128, y, displayPct(p), { size: 44, weight: 700, anchor: "end" }) +
-      `<rect x="72" y="${y + 20}" width="1056" height="40" rx="4" fill="${TRACK}"/><rect x="72" y="${y + 20}" width="${(1056 * p).toFixed(1)}" height="40" rx="4" fill="${color}"/>`;
+      `<rect x="72" y="${y + 18}" width="1056" height="36" rx="4" fill="${TRACK}"/><rect x="72" y="${y + 18}" width="${(1056 * p).toFixed(1)}" height="36" rx="4" fill="${color}"/>`;
   }).join("");
   return frame(
     header(`Riksdagsvalet ${nat.nextElection.slice(0, 4)}`) +
@@ -179,7 +205,9 @@ export async function renderOgImages({ dist, indexable, readData, releaseDir }) 
   const { Resvg } = await import("@resvg/resvg-js");
   const fontFiles = ["DMSans-Regular.ttf", "DMSans-Bold.ttf"].map((f) => path.join(here, "fonts", f));
   const nat = readData("national.json"), md = readData("mandates.json"), sim = readData("simulation.json");
-  const ctx = { nat, sim, blocParties: { Vänsterblocket: ["S", "V", "MP", "C"], Högerblocket: ["M", "L", "KD", "SD"] } };
+  const blocColors = generatedConst("BLOC_COLORS");
+  const order = [...Object.keys(blocColors), "Vänsterblocket", "Högerblocket"];
+  const ctx = { nat, sim, blocColors, blocRank: (n) => (order.includes(n) ? order.indexOf(n) : order.length) };
   const havePage = Boolean(nat && md);
   const valkrets = new Map(Object.entries(md?.constituencies ?? {}).map(([k, v]) => [slugify(k), [k, v]]));
   // Kommuner och regioner: egna mandat (inkl. lokala partier) som märke.

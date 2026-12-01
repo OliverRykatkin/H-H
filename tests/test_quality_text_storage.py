@@ -104,17 +104,21 @@ def _fake_sim(n=2000, seed=1):
 def test_fragorna_ger_samma_svar_som_tidigare_inline_kod():
     sim = _fake_sim()
     d, at = sim["draws"], sim["above_threshold"]
-    v = sum(d[p] for p in ["S", "V", "MP", "C"]); h = sum(d[p] for p in ["M", "L", "KD", "SD"])
-    expected = [
-        float((v > h).mean()), float((h > v).mean()),
-        float((sum(d[p] for p in ["S", "V", "MP"]) > 50).mean()),
-        float((sum(d[p] for p in ["S", "C", "MP"]) > 50).mean()),
-        float((d["SD"] > sum(d[p] for p in ["M", "L", "KD"])).mean()),
-        at["MP"], at["L"], at["KD"], at["C"],
-        float(np.mean(np.all(np.stack([d[p] >= THRESHOLD for p in PARTIES]), axis=0))),
-        float((d["M"] > d["SD"]).mean()),
-    ]
-    assert [q["p"] for q in evaluate_questions(sim)] == expected
+    tot = lambda ps: sum(d[p] for p in ps)  # noqa: E731
+    rg, reg = tot(["S", "V", "MP"]), tot(["M", "KD", "L", "C"])  # blocken efter 2026-11-30 (D25)
+    expected = {
+        "vansterunderlaget-storre": float((rg > reg + d["SD"]).mean()),
+        "hogerunderlaget-storre": float((reg + d["SD"] > rg).mean()),
+        "regeringen-storre-an-rodgrona": float((reg > rg).mean()),
+        "s-v-mp-majoritet-roster": float((tot(["S", "V", "MP"]) > 50).mean()),
+        "s-c-mp-majoritet-roster": float((tot(["S", "C", "MP"]) > 50).mean()),
+        "sd-storre-an-regeringen": float((d["SD"] > reg).mean()),
+        "sd-storre-an-m-l-kd": float((d["SD"] > tot(["M", "L", "KD"])).mean()),
+        "mp-over-sparren": at["MP"], "l-over-sparren": at["L"], "kd-over-sparren": at["KD"], "c-over-sparren": at["C"],
+        "alla-over-sparren": float(np.mean(np.all(np.stack([d[p] >= THRESHOLD for p in PARTIES]), axis=0))),
+        "m-storre-an-sd": float((d["M"] > d["SD"]).mean()),
+    }
+    assert {q["id"]: q["p"] for q in evaluate_questions(sim)} == pytest.approx(expected)
 
 
 def test_local_storage_immutable(tmp_path):

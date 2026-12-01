@@ -22,7 +22,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
 from mandatorn_model.constants import (  # noqa: E402
-    BASELINE, ELECTION_2026, PARTIES, SEATS_NATIONAL_2026, TOTAL_SEATS,
+    BASELINE, BLOC_PARTIES_TIDO, ELECTION_2026, PARTIES, SEATS_NATIONAL_2026, TOTAL_SEATS,
 )
 from mandatorn_model.kalman import aggregate_polls_kalman  # noqa: E402
 from mandatorn_model.polls import parse_polls  # noqa: E402
@@ -46,7 +46,9 @@ def main(year: int) -> int:
 
         hw = backtest_house_weights(avail, year)
         est = aggregate_polls_kalman(avail, house_weights=hw, reference_date=ref, window_days=365)
-        sim = run_simulation(est, avail, 365, n_sims=N_SIMS, horizon_days=back, reference_date=ref, seed=SEED)
+        # Arkivet visar blocken som de såg ut inför valet (Tidöeran), inte dagens indelning.
+        sim = run_simulation(est, avail, 365, n_sims=N_SIMS, horizon_days=back, reference_date=ref, seed=SEED,
+                             blocs=BLOC_PARTIES_TIDO)
         pm = sim["party_mandates"]
         days.append({
             "date": ref.date().isoformat(),
@@ -54,8 +56,7 @@ def main(year: int) -> int:
             "shares": {p: round(est[p], 3) for p in PARTIES},
             "seatsMedian": {p: int(np.median(pm[p])) for p in PARTIES},
             "pThreshold": {p: round(sim["above_threshold"][p], 4) for p in PARTIES},
-            "pMajority": {"Högerblocket": round(float((sim["bloc_h"] >= 175).mean()), 4),
-                          "Vänsterblocket": round(float((sim["bloc_v"] >= 175).mean()), 4)},
+            "pMajority": {b: round(float((a >= 175).mean()), 4) for b, a in sim["blocs"].items()},
         })
         if back % 30 == 0:
             print(ref.date(), {p: round(est[p], 1) for p in PARTIES}, flush=True)

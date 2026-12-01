@@ -6,6 +6,7 @@ from datetime import timedelta
 import numpy as np
 import pandas as pd
 from mandatorn_model.constants import (
+    BLOC_PARTIES,
     HORIZON_K,
     PARTIES,
     TERM_DAYS,
@@ -22,6 +23,7 @@ def run_simulation(
     horizon_days: int = 0,
     reference_date: datetime | None = None,
     seed: int = 42,
+    blocs: dict[str, list[str]] | None = None,
 ) -> dict:
     """
     Monte Carlo-simulering av mandatutfall.
@@ -41,7 +43,11 @@ def run_simulation(
       2. Tillämpa 4 %-spärren
       3. Fördela 349 mandat med MSL nationellt (ej per valkrets – snabbt)
       4. Samla statistik
+
+    blocs: blockindelning för sim["blocs"] (mandat per block och dragning);
+           standard BLOC_PARTIES. Arkivet för 2026 skickar BLOC_PARTIES_TIDO.
     """
+    blocs = BLOC_PARTIES if blocs is None else blocs
     cutoff = (reference_date or datetime.now()) - timedelta(days=window_days)
     recent = polls_df[polls_df["PublDate"] >= cutoff].copy()
 
@@ -75,8 +81,6 @@ def run_simulation(
 
     # Mandatfördelning per simulation (snabb nationell MSL)
     party_mandates = {p: np.zeros(n_sims, dtype=int) for p in PARTIES}
-    bloc_h = np.zeros(n_sims, dtype=int)
-    bloc_v = np.zeros(n_sims, dtype=int)
     above_threshold = {p: 0 for p in PARTIES}
 
     # Dragningarna är andelar bland de åtta partierna; spärren prövas mot andel av alla
@@ -95,8 +99,6 @@ def run_simulation(
             party_mandates[p][i] = m
             if sim[p] * scale >= THRESHOLD:
                 above_threshold[p] += 1
-        bloc_h[i] = sum(alloc.get(p, 0) for p in ["M", "L", "KD", "SD"])
-        bloc_v[i] = sum(alloc.get(p, 0) for p in ["S", "V", "MP", "C"])
 
     return {
         "draws": draws,
@@ -104,8 +106,7 @@ def run_simulation(
         "party_std": party_std,
         "horizon_std": horizon_std,
         "total_std": total_std,
-        "bloc_h": bloc_h,
-        "bloc_v": bloc_v,
+        "blocs": {b: sum(party_mandates[p] for p in ps) for b, ps in blocs.items()},
         "above_threshold": {p: above_threshold[p] / n_sims for p in PARTIES},
         "n_sims": n_sims,
         "threshold_scale": scale,

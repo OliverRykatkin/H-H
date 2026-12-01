@@ -87,22 +87,42 @@ PARTY_COLORS = {
 }
 
 
-# Blocktillhörighet
+# Blocktillhörighet (DECISIONS D25). Efter regeringsbildningen 2026-11-30: regering
+# M+KD+L+C (minoritet), SD utanför utan avtal, S+V+MP i opposition. Ordningen är
+# visningsordningen vänster → höger. Blocket "SD" delar nyckel med partiet SD med flit:
+# serien och trendraden blir då desamma i stället för dubbletter.
 BLOC_PARTIES = {
-    "Högerblocket": ["M", "L", "KD", "SD"],
+    "Rödgröna": ["S", "V", "MP"],
+    "Regeringspartierna": ["M", "KD", "L", "C"],
+    "SD": ["SD"],
+}
+BLOC_COLORS = {
+    "Rödgröna": "#c2405f",
+    "Regeringspartierna": "#1f8f78",
+    "SD": "#857200",
+}
+BLOCS_SINCE = "2026-11-30"
+# Nyckel för "inget block får egen majoritet" — med tre block betyder det att SD är vågmästare.
+NO_MAJORITY = "Inget block"
+
+# Tidöeran (2022-10-18 – 2026-11-29). Används av arkivet för valet 2026, som är beräknat
+# och publicerat med den indelningen.
+BLOC_PARTIES_TIDO = {
     "Vänsterblocket": ["S", "V", "MP", "C"],
+    "Högerblocket": ["M", "L", "KD", "SD"],
 }
 
 
 # Koalitionskombinationer för sannolikhetsanalys
 COALITIONS = {
-    "Nuv. regering (M + L + KD + SD)": ["M", "L", "KD", "SD"],
-    "Opposition (S + V + MP + C)": ["S", "V", "MP", "C"],
+    "Regeringen (M + KD + L + C)": ["M", "KD", "L", "C"],
+    "Regeringen + SD": ["M", "KD", "L", "C", "SD"],
     "Rödgröna (S + V + MP)": ["S", "V", "MP"],
-    "M + KD + SD (utan L)": ["M", "KD", "SD"],
+    "Rödgröna + C (S + V + MP + C)": ["S", "V", "MP", "C"],
+    "Tidöpartierna (M + KD + L + SD)": ["M", "KD", "L", "SD"],
+    "S + MP + C": ["S", "MP", "C"],
     "Mittenblock (S + C + L)": ["S", "C", "L"],
     "Storkoalition (S + M)": ["S", "M"],
-    "S + MP + C + L": ["S", "MP", "C", "L"],
 }
 
 

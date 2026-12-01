@@ -10,19 +10,28 @@
 #
 # id är stabilt (används i URL:er och öppen data); text får ändras.
 
+# Underlagen efter regeringsbildningen 2026-11-30 (DECISIONS D25): Kristerssons regering
+# (M+KD+L+C) behöver SD; Anderssons underlag är S+V+MP. Id:n är oförändrade från Tidöeran.
 [[question]]
 id = "vansterunderlaget-storre"
-text = "Magdalena Anderssons regeringsunderlag har större stöd än Ulf Kristerssons?"
+text = "S, V och MP har större stöd än regeringspartierna och SD tillsammans?"
 type = "votes_greater"
-left = ["S", "V", "MP", "C"]
-right = ["M", "L", "KD", "SD"]
+left = ["S", "V", "MP"]
+right = ["M", "KD", "L", "C", "SD"]
 
 [[question]]
 id = "hogerunderlaget-storre"
-text = "Ulf Kristerssons regeringsunderlag har större stöd än Magdalena Anderssons?"
+text = "Regeringspartierna och SD har tillsammans större stöd än S, V och MP?"
 type = "votes_greater"
-left = ["M", "L", "KD", "SD"]
-right = ["S", "V", "MP", "C"]
+left = ["M", "KD", "L", "C", "SD"]
+right = ["S", "V", "MP"]
+
+[[question]]
+id = "regeringen-storre-an-rodgrona"
+text = "Regeringspartierna (M+KD+L+C) har större stöd än S, V och MP – utan SD?"
+type = "votes_greater"
+left = ["M", "KD", "L", "C"]
+right = ["S", "V", "MP"]
 
 [[question]]
 id = "s-v-mp-majoritet-roster"
@@ -39,8 +48,15 @@ parties = ["S", "C", "MP"]
 value = 50
 
 [[question]]
+id = "sd-storre-an-regeringen"
+text = "Är SD större än regeringspartierna (M+KD+L+C) tillsammans?"
+type = "votes_greater"
+left = ["SD"]
+right = ["M", "KD", "L", "C"]
+
+[[question]]
 id = "sd-storre-an-m-l-kd"
-text = "Är SD större än regeringspartierna (M+L+KD) tillsammans?"
+text = "Är SD större än M, KD och L tillsammans?"
 type = "votes_greater"
 left = ["SD"]
 right = ["M", "L", "KD"]

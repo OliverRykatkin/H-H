@@ -354,6 +354,7 @@ efter Cloud Run-cutover bekräftats stabil.
 - **Favicon:** `favicon.png` genereras från `favicon.svg` via cairosvg. Om du ändrar SVG:n, regenerera PNG:n
 - **Logo:** Inline base64-SVG i `app.py` – om `logo.svg` saknas faller den tillbaka på `st.title("Mandatorn")`
 - **Sainte-Laguë** finns i två varianter: `mandatorn_model/seats.py:modified_sainte_lague()` (riksdagen, divisor 1,2) och `mandatorn_model/nowcast.py:modified_sainte_lague()` (OBS standard `first_divisor=1.4`, se docs/PARITY.md A9). Samordnas i D6-steget.
+- **Block** (DECISIONS D25): `BLOC_PARTIES` = Rödgröna (S+V+MP), Regeringspartierna (M+KD+L+C) och SD, gällande från regeringsbildningen 2026-11-30. `run_simulation` returnerar `sim["blocs"]` (mandat per block och dragning, valfri indelning via `blocs=`); `bloc_h`/`bloc_v` finns inte längre. Arkivet 2026 använder `BLOC_PARTIES_TIDO`. Färger och ordning på sajten kommer ur `BLOC_COLORS` (`web/src/lib/blocOrder.ts`). Kör `gen_contracts` efter ändring.
 - **Valnatt-fliken** läggs in i `app.py` via `_tab_labels.insert(8, ...)` — om tab-strukturen ändras, kontrollera att unpacking-raderna (`tab1, tab2, ...`) fortsatt matchar.
 
 ## Webben (fas 2) — viktigt vid ändringar

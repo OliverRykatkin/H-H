@@ -42,9 +42,18 @@ export function localParty(name: string): NounPhrase {
   return { name, numerus: "singular", genus: "utrum" };
 }
 
-/** Block (bestämd form neutrum singular): "Högerblocket", "Vänsterblocket". */
+/** Blockens namn i löptext, där de skiljer sig från rubriken (DECISIONS D25). */
+const BLOC_PROSE: Record<string, string> = { "Rödgröna": "de rödgröna", "Regeringspartierna": "regeringspartierna" };
+
+/**
+ * Block som substantivfras. "Högerblocket"/"Vänsterblocket" (Tidöeran) är neutrum singular;
+ * "Rödgröna" och "Regeringspartierna" är plural ("de rödgröna", "regeringspartierna");
+ * ett enpartiblock ("SD") är partiet självt.
+ */
 export function bloc(name: string): NounPhrase {
-  return { name, numerus: "singular", genus: "neutrum" };
+  if (name in PARTY_NAMES) return party(name);
+  if (/blocket$/.test(name)) return { name, numerus: "singular", genus: "neutrum" };
+  return { name: BLOC_PROSE[name] ?? name, numerus: "plural", genus: "utrum" };
 }
 
 /** Personligt pronomen i subjektsform: "de", "det", "den". */

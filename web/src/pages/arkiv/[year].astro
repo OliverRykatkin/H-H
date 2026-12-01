@@ -1,7 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import LineChart from "../../components/LineChart.astro";
-import { PARTIES, PARTY_COLORS } from "@contracts/constants";
+import { BLOC_PARTIES_TIDO, PARTIES, PARTY_COLORS } from "@contracts/constants";
 import { archive, results } from "../../lib/data";
 import { paths } from "../../lib/release";
 import { pct, signed, partyName, dateSv } from "../../lib/format";
@@ -27,7 +27,8 @@ const k = PARTIES.reduce((s, p) => s + result[p], 0) / 100;
 const share = (d: { shares: Record<string, number> }, p: string) => d.shares[p] * k;
 const errors = weekBefore ? PARTIES.map((p) => share(weekBefore, p) - result[p]) : [];
 const mae = errors.length ? errors.reduce((s, e) => s + Math.abs(e), 0) / errors.length : null;
-const blocs = { "Vänsterblocket": ["S", "V", "MP", "C"], "Högerblocket": ["M", "L", "KD", "SD"] } as const;
+// Arkiven gäller val under Tidöeran: blocken som de såg ut då, inte dagens indelning (D25).
+const blocs = BLOC_PARTIES_TIDO;
 const winner = Object.entries(blocs).map(([b, ps]) => ({ b, seats: ps.reduce((s, p) => s + (seatsResult[p] ?? 0), 0) }))
   .sort((x, y) => y.seats - x.seats)[0];
 const electionDate = a?.electionDate ?? (year === 2022 ? "2022-09-11" : `${year}-09-01`);

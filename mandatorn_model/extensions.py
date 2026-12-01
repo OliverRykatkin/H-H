@@ -119,7 +119,7 @@ def trend_table(trend_timeseries: dict, reference_date: datetime, keys: dict[str
                 last_election: dict[str, float]) -> list[dict]:
     """Nuvärde och förändring mot en månad, ett år och senaste valet (N7).
 
-    keys: {"M": ["M"], ..., "Högerblocket": ["M","L","KD","SD"]} — värdet summeras.
+    keys: {"M": ["M"], ..., "Regeringspartierna": ["M","KD","L","C"]} — värdet summeras.
     """
     def value_at(parties: list[str], when: datetime) -> float | None:
         total = 0.0

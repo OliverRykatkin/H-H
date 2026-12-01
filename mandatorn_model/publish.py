@@ -29,7 +29,7 @@ import pandas as pd
 from mandatorn_model import contracts as C
 from mandatorn_model.backtest import backtest_house_weights, compute_backtesting
 from mandatorn_model.constants import (
-    BASELINE, BASELINE_ELECTION_DATE, BASELINE_YEAR, BLOC_PARTIES, CONSTITUENCIES, ELECTION_2022,
+    BASELINE, BASELINE_ELECTION_DATE, BASELINE_YEAR, BLOC_PARTIES, CONSTITUENCIES, NO_MAJORITY, ELECTION_2022,
     LAN_TO_REGION_NAME, NATIONAL_2022, NEXT_ELECTION, PARTIES, PARTIES_WITH_OTHER, PARTY_NAMES,
     THRESHOLD, TREND_ELECTIONS, TREND_START,
 )
@@ -186,7 +186,7 @@ def build_release(polls: pd.DataFrame, fc: Forecast, cfg: dict) -> tuple[Release
     n = sim["n_sims"]
     od = cfg["open_data"]
     swing = compute_national_swing(raw_est, BASELINE)
-    blocs_sim = {"Högerblocket": sim["bloc_h"], "Vänsterblocket": sim["bloc_v"]}
+    blocs_sim = sim["blocs"]
     stats: dict = {}
 
     # national.json
@@ -201,6 +201,7 @@ def build_release(polls: pd.DataFrame, fc: Forecast, cfg: dict) -> tuple[Release
     blocs = [C.Bloc(name=b, parties=ps, seats=sum(mandates["total"].get(p, 0) for p in ps),
                     share=sum(fc.shares_all[p] for p in ps), pMajority=float((blocs_sim[b] >= 175).mean()))
              for b, ps in BLOC_PARTIES.items()]
+    # Enpartiblock (SD) har samma nyckel som partiet och blir ingen egen rad.
     trend_keys = {p: [p] for p in PARTIES} | dict(BLOC_PARTIES)
     trend = [C.TrendRow(name=PARTY_NAMES.get(r["key"], r["key"]), **r)
              for r in trend_table(fc.trend_timeseries, ref, trend_keys, BASELINE)
@@ -222,6 +223,8 @@ def build_release(polls: pd.DataFrame, fc: Forecast, cfg: dict) -> tuple[Release
             lo, mid, hi = _daily_band(fc.trend_timeseries[p], days, split)
             series[p] = C.SeriesBand(p5=lo, p50=mid, p95=hi)
     for b, ps in BLOC_PARTIES.items():
+        if b in series:  # enpartiblock: serien finns redan under partinyckeln
+            continue
         mids = np.array([series[p].p50 for p in ps], float)
         var = np.array([((np.array(series[p].p95) - np.array(series[p].p50)) / 1.645) ** 2 for p in ps])
         m, sd = mids.sum(axis=0), np.sqrt(var.sum(axis=0))
@@ -260,7 +263,7 @@ def build_release(polls: pd.DataFrame, fc: Forecast, cfg: dict) -> tuple[Release
     # simulation.json
     pm = sim["party_mandates"]
     hist = {b: {str(int(k)): int(v) for k, v in zip(*np.unique(a, return_counts=True))} for b, a in blocs_sim.items()}
-    p_h, p_v = float((sim["bloc_h"] >= 175).mean()), float((sim["bloc_v"] >= 175).mean())
+    p_maj = {b: float((a >= 175).mean()) for b, a in blocs_sim.items()}
     R.json("simulation.json", C.Simulation(
         nSims=n, seed=fc.seed, horizonDays=fc.days_left,
         parties=[C.SeatDistribution(
@@ -269,8 +272,8 @@ def build_release(polls: pd.DataFrame, fc: Forecast, cfg: dict) -> tuple[Release
             sdPolls=float(sim["party_std"][p]), sdHorizon=float(sim["horizon_std"][p]),
             sdTotal=float(sim["total_std"][p]), pAboveThreshold=float(sim["above_threshold"][p]),
         ) for p in PARTIES],
-        blocs={"Högerblocket": {"pMajority": p_h}, "Vänsterblocket": {"pMajority": p_v},
-               "Inget block": {"pMajority": max(0.0, 1.0 - p_h - p_v)}},
+        blocs={b: {"pMajority": p} for b, p in p_maj.items()}
+        | {NO_MAJORITY: {"pMajority": max(0.0, 1.0 - sum(p_maj.values()))}},
         blocHistogram=hist, coalitions=[C.Coalition(**c) for c in coalition_summary(sim)]))
 
     # probabilities.json

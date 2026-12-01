@@ -54,3 +54,11 @@ export function majorityLine(total) {
 
 export const HEMI_NUMBER_X = { left: 236, right: 364 };
 export const HEMI_NUMBER_Y = 262;
+
+/** Blocksiffrornas x-lägen (vänster → höger) och teckenstorlek för n block i bågens mitt. */
+/** @param {number} n */
+export function hemiNumbers(n) {
+  return n <= 2
+    ? { xs: [HEMI_NUMBER_X.left, HEMI_NUMBER_X.right].slice(0, n), size: 54 }
+    : { xs: [210, 300, 390].slice(0, n), size: 44 };
+}

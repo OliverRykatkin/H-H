@@ -43,7 +43,11 @@ def test_historik_skrivs_bara_vid_andrade_priser(tmp_path):
     assert len(rows) == 2 and rows[1]["p"]["next-prime-minister-of-sweden"]["Magdalena Andersson"] == 0.70
 
 
-def test_jamforelse_kraver_bade_marknad_och_modellfraga():
+def test_jamforelse_kraver_bade_marknad_och_modellfraga(monkeypatch):
+    monkeypatch.setattr(MK, "COMPARISONS", [
+        {"event": "next-prime-minister-of-sweden", "label": "Magdalena Andersson", "question": "vansterunderlaget-storre"},
+        {"event": "next-prime-minister-of-sweden", "label": "Ulf Kristersson", "question": "hogerunderlaget-storre"},
+    ])
     rows = MK.comparison_rows(_snap(), {"vansterunderlaget-storre": 0.6, "hogerunderlaget-storre": 0.4})
     assert {r["label"]: (r["marketP"], r["modelP"]) for r in rows} == {
         "Magdalena Andersson": (0.695, 0.6), "Ulf Kristersson": (0.298, 0.4)}

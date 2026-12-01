@@ -33,22 +33,31 @@ function changeClause(np: NounPhrase, change: number, year: number): string {
 // ── Nationellt ──────────────────────────────────────────────────────────────
 
 export function nationalIngress(national: National, simulation: Simulation, generatedAt: string): string {
-  const blocs = national.blocs;
+  // Enpartiblock (SD) kan inte få egen majoritet och tävlar inte om ledningen; deras roll är vågmästarens.
+  const contenders = national.blocs.filter((b) => b.parties.length > 1);
+  const kingmaker = national.blocs.find((b) => b.parties.length === 1);
+  const blocs = contenders.length ? contenders : national.blocs;
   const leader = argmax(blocs, (b) => b.pMajority);
-  const other = blocs.find((b) => b !== leader) ?? leader;
+  const other = blocs.filter((b) => b !== leader).reduce<typeof leader | null>((best, b) => (!best || b.pMajority > best.pMajority ? b : best), null) ?? leader;
   const seatLeader = argmax(blocs, (b) => b.seats);
   const pNone = simulation.blocs["Inget block"]?.pMajority ?? Math.max(0, 1 - leader.pMajority - other.pMajority);
+  const leaderNp = bloc(leader.name), seatNp = bloc(seatLeader.name);
 
-  const first = leader.pMajority - other.pMajority < EVEN_GAP
+  // Är "inget block" det troligaste utfallet är det beskedet, inte vem som leder (D25: SD som vågmästare).
+  const noneLeads = pNone > leader.pMajority;
+  const first = noneLeads ? null : leader.pMajority - other.pMajority < EVEN_GAP
     ? "Just nu är det jämnt mellan blocken"
-    : `Just nu är det fördel för ${bloc(leader.name).name}`;
+    : `Just nu är det fördel för ${leaderNp.name}`;
 
   const today = seatLeader.seats >= MAJORITY
-    ? `Om det vore val i dag skulle ${seatLeader.name} få ${seatLeader.seats} av ${TOTAL_SEATS} mandat och därmed egen majoritet`
-    : `Om det vore val i dag skulle ${seatLeader.name} bli störst med ${seatLeader.seats} av ${TOTAL_SEATS} mandat, men utan egen majoritet`;
+    ? `Om det vore val i dag skulle ${seatNp.name} få ${seatLeader.seats} av ${TOTAL_SEATS} mandat och därmed egen majoritet`
+    : `Om det vore val i dag skulle ${seatNp.name} bli störst med ${seatLeader.seats} av ${TOTAL_SEATS} mandat, men utan egen majoritet`;
 
-  const future = `I valet ${NEXT_ELECTION_YEAR} får ${leader.name} egen majoritet med ${probabilityPhrase(leader.pMajority)} (${verbalLower(leader.pMajority)})`;
-  const none = pNone >= 0.05 ? `Med ${probabilityPhrase(pNone)} får inget av blocken egen majoritet` : null;
+  const future = `I valet ${NEXT_ELECTION_YEAR} får ${leaderNp.name} egen majoritet med ${probabilityPhrase(leader.pMajority)} (${verbalLower(leader.pMajority)})`;
+  const none = pNone >= 0.05 || noneLeads
+    ? `Med ${probabilityPhrase(pNone)} får inget av blocken egen majoritet` +
+      (kingmaker ? `, och då blir ${bloc(kingmaker.name).name} vågmästare` : "")
+    : null;
 
   const largest = national.estimates.find((e) => e.party === national.largestParty) as PartyEstimate;
   const largestNp = party(largest.party);
@@ -56,7 +65,7 @@ export function nationalIngress(national: National, simulation: Simulation, gene
   const largestChange = largest.change != null ? changeClause(largestNp, largest.change, national.baselineYear) : null;
 
   return sentences([
-    first, today, future, none, largestSentence, largestChange,
+    ...(noneLeads ? [none, today, future] : [first, today, future, none]), largestSentence, largestChange,
     thresholdSentence(national),
     electionCountdown(generatedAt),
   ]);

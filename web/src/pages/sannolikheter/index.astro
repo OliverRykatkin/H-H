@@ -9,20 +9,22 @@ import * as D from "../../lib/data";
 import { partyName, dateSv, slugify } from "../../lib/format";
 import { displayPct, verbal } from "../../lib/text/scale";
 import { formatNumber, formatInteger } from "../../lib/text/grammar";
+import { blocColor, blocLabel, isPartyBloc } from "../../lib/blocOrder";
 
 const nat = D.national();
 const sim = D.simulation();
 const probs = D.probabilities();
 const markets = D.markets();
-const blocColor: Record<string, string> = { "Högerblocket": "#1f8f78", "Vänsterblocket": "#c2405f" };
-const majority = Object.entries(sim.blocs).map(([name, v]) => ({ name, p: v.pMajority }));
+// Enpartiblock (SD) kan inte få egen majoritet; deras roll syns i "Inget block (SD vågmästare)".
+const majority = Object.entries(sim.blocs).filter(([name]) => !isPartyBloc(name)).map(([name, v]) => ({ name, label: blocLabel(name), p: v.pMajority }));
+const histograms = Object.entries(sim.blocHistogram).filter(([name]) => !isPartyBloc(name));
 const parties = [...sim.parties].sort((a, b) => b.median - a.median);
 const coalitions = [...sim.coalitions].sort((a, b) => b.prob - a.prob);
 // Gemensam, symmetrisk axel kring 175 så att histogrammen går att jämföra.
-const histSeats = Object.values(sim.blocHistogram).flatMap((h) => Object.keys(h).map(Number));
+const histSeats = histograms.flatMap(([, h]) => Object.keys(h).map(Number));
 const histHalf = Math.max(175 - Math.min(...histSeats), Math.max(...histSeats) - 175) + 5;
 const top = [...majority].sort((a, b) => b.p - a.p)[0];
-const description = `Sannolikheter för valet ${nat.nextElection.slice(0, 4)} ur ${formatInteger(sim.nSims)} simuleringar: ${majority.map((m) => `${m.name} ${displayPct(m.p)}`).join(", ")}.`;
+const description = `Sannolikheter för valet ${nat.nextElection.slice(0, 4)} ur ${formatInteger(sim.nSims)} simuleringar: ${majority.map((m) => `${m.label} ${displayPct(m.p)}`).join(", ")}.`;
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "WebPage",
@@ -37,7 +39,7 @@ const jsonLd = {
   <h1>Hur sannolikt är det att …</h1>
   <p class="lede">
     Sannolikheterna bygger på {formatInteger(sim.nSims)} simuleringar av valet {nat.nextElection.slice(0, 4)},{" "}
-    {sim.horizonDays} dagar framåt. Mest sannolikt utfall för majoriteten: {top.name.toLocaleLowerCase("sv-SE") === "inget block" ? "inget block får egen majoritet" : `${top.name} får egen majoritet`} ({displayPct(top.p)}, {verbal(top.p).toLocaleLowerCase("sv-SE")}).
+    {sim.horizonDays} dagar framåt. Mest sannolikt utfall för majoriteten: {top.name.toLocaleLowerCase("sv-SE") === "inget block" ? `${blocLabel(top.name).replace(/^Inget block/, "inget block får egen majoritet")}` : `${top.name} får egen majoritet`} ({displayPct(top.p)}, {verbal(top.p).toLocaleLowerCase("sv-SE")}).
   </p>
   <p class="small muted">Uppdaterad {dateSv(nat.referenceDate)}. Osäkerheten växer med tiden kvar till valet. Simuleringar visar aldrig 0 eller 100 procent — mindre än 1 procent visas som &lt;1 %.</p>
 
@@ -52,11 +54,11 @@ const jsonLd = {
   </p>
   <section class="grid grid-3" aria-label="Majoritetssannolikheter">
     {majority.map((m) => (
-      <div class="card metric"><div class="label">{m.name}</div><div class="value">{displayPct(m.p)}</div><div class="sub">{verbal(m.p)}</div></div>
+      <div class="card metric"><div class="label">{m.label}</div><div class="value">{displayPct(m.p)}</div><div class="sub">{verbal(m.p)}</div></div>
     ))}
   </section>
-  {Object.entries(sim.blocHistogram).map(([name, h]) => (
-    <ProbHistogram half={histHalf} histogram={h} color={blocColor[name] ?? "#888"} title={`${name}: mandat i simuleringarna`} nSims={sim.nSims} />
+  {histograms.map(([name, h]) => (
+    <ProbHistogram half={histHalf} histogram={h} color={blocColor(name)} title={`${name}: mandat i simuleringarna`} nSims={sim.nSims} />
   ))}
 
   <h2>Mandat per parti på valdagen</h2>

@@ -7,7 +7,7 @@ import { BASELINE_YEAR, BLOC_PARTIES, PARTIES, PARTY_COLORS, TOTAL_SEATS } from 
 import * as D from "../../lib/data";
 import { partyName, signedInt, dateSv, changeClass, slugify } from "../../lib/format";
 import { displayPct } from "../../lib/text/scale";
-import { formatNumber, seats as seatsWord } from "../../lib/text/grammar";
+import { bloc, formatNumber, seats as seatsWord } from "../../lib/text/grammar";
 
 const nat = D.national();
 const md = D.mandates();
@@ -25,7 +25,7 @@ const blocOf = (p: string) => Object.entries(BLOC_PARTIES).find(([, ps]) => (ps 
 <Layout title="Mandat" description={description}>
   <h1>Mandatfördelning</h1>
   <p class="lede">
-    Om det vore val i dag skulle {lead.name} få {seatsWord(lead.seats)} av {TOTAL_SEATS}
+    Om det vore val i dag skulle {bloc(lead.name).name} få {seatsWord(lead.seats)} av {TOTAL_SEATS}
     {lead.seats >= 175 ? " och därmed egen majoritet" : ", vilket inte räcker till egen majoritet"}.
     Fördelningen följer vallagen: 310 fasta valkretsmandat och 39 utjämningsmandat.
   </p>
@@ -33,12 +33,12 @@ const blocOf = (p: string) => Object.entries(BLOC_PARTIES).find(([, ps]) => (ps 
 
   <SeatBar seats={nat.seats} caption={`Om det vore val i dag. Streckad linje = 175 mandat (egen majoritet).`} />
 
-  <section class="grid grid-2" aria-label="Block">
+  <section class={`grid grid-${Math.min(nat.blocs.length, 3)}`} aria-label="Block">
     {nat.blocs.map((b) => (
       <div class="card metric">
-        <div class="label">{b.name} ({b.parties.join(" + ")})</div>
+        <div class="label">{b.parties.length > 1 ? `${b.name} (${b.parties.join(" + ")})` : partyName(b.parties[0])}</div>
         <div class="value">{b.seats} mandat</div>
-        <div class="sub">{signedInt(b.seats - 175)} mot majoritet · egen majoritet i valet: {displayPct(b.pMajority)}</div>
+        <div class="sub">{b.parties.length > 1 ? `${signedInt(b.seats - 175)} mot majoritet · egen majoritet i valet: ${displayPct(b.pMajority)}` : "Utanför regeringen"}</div>
       </div>
     ))}
   </section>

@@ -30,6 +30,7 @@ from mandatorn_model.constants import (
     PARTY_NAMES,
     PARTY_COLORS,
     BLOC_PARTIES,
+    BLOC_COLORS,
     COALITIONS,
     NATIONAL_2022,
     ELECTION_2022,
@@ -639,17 +640,14 @@ def make_trend_chart(df: pd.DataFrame, window_days: int, timeseries: dict = None
 
 def make_block_trend_chart(timeseries: dict, polls_df: pd.DataFrame = None) -> go.Figure:
     """
-    Trendgraf för Höger- och Vänsterblocket över tid.
+    Trendgraf per block (BLOC_PARTIES) över tid.
     Summerar Kalman-tidsserierna per block; konfidensbandet är approximativt
     (variansadditiv, samma stil som per-partitrenden). Om polls_df anges
     ritas även de enskilda mätningarnas blocksummor som diskreta punkter.
     """
     fig = go.Figure()
 
-    block_colors = {
-        "Högerblocket": "#29BFA2",
-        "Vänsterblocket": "#EF718C",
-    }
+    block_colors = BLOC_COLORS
 
     recent_polls = None
     if polls_df is not None and not polls_df.empty:
@@ -1809,16 +1807,13 @@ def main():
         icon=None,
     )
 
-    bloc_h = sum(mandates["total"].get(p, 0) for p in BLOC_PARTIES["Högerblocket"])
-    bloc_v = sum(mandates["total"].get(p, 0) for p in BLOC_PARTIES["Vänsterblocket"])
+    bloc_seats = {b: sum(mandates["total"].get(p, 0) for p in ps) for b, ps in BLOC_PARTIES.items()}
     biggest = max(raw_est, key=raw_est.get)
     below = [p for p in PARTIES if raw_est.get(p, 0) < THRESHOLD]
 
-    row1_c1, row1_c2 = st.columns(2)
-    with row1_c1:
-        st.metric("Högerblocket", f"{bloc_h} mandat", delta=f"{bloc_h - 175:+d} mot majoritet")
-    with row1_c2:
-        st.metric("Vänsterblocket", f"{bloc_v} mandat", delta=f"{bloc_v - 175:+d} mot majoritet")
+    for col, (b, n) in zip(st.columns(len(bloc_seats)), bloc_seats.items()):
+        with col:
+            st.metric(b, f"{n} mandat", delta=f"{n - 175:+d} mot majoritet")
     row2_c1, row2_c2 = st.columns(2)
     with row2_c1:
         st.metric("Största parti", PARTY_NAMES[biggest], delta=f"{raw_est[biggest]:.1f}%")
@@ -2654,30 +2649,20 @@ mått: **MAE** (medelabsolut fel) och **RMSE** (root mean squared error).
             st.markdown("")
         st.divider()
 
-        bh = sim["bloc_h"]
-        bv = sim["bloc_v"]
-        p_h_maj = float((bh >= 175).mean())
-        p_v_maj = float((bv >= 175).mean())
-        p_none   = max(0.0, 1.0 - p_h_maj - p_v_maj)
+        p_maj = {b: float((a >= 175).mean()) for b, a in sim["blocs"].items()}
+        p_none = max(0.0, 1.0 - sum(p_maj.values()))
 
         # ── Sannolikheter för majoriteter ──
         st.subheader("Sannolikhet för riksdagsmajoritet")
-        m1, m2, m3 = st.columns(3)
-        with m1:
-            st.metric("Högerblocket ≥ 175", f"{p_h_maj*100:.1f} %")
-            st.caption("M + L + KD + SD")
-        with m2:
-            st.metric("Vänsterblocket ≥ 175", f"{p_v_maj*100:.1f} %")
-            st.caption("S + V + MP + C")
-        with m3:
-            st.metric("Inget block har majoritet", f"{p_none*100:.1f} %")
-            st.caption("Hängt parlament")
+        for col, (b, p) in zip(st.columns(len(p_maj) + 1), [*p_maj.items(), ("Inget block", p_none)]):
+            with col:
+                st.metric(f"{b} ≥ 175" if b in p_maj else "Inget block har majoritet", f"{p*100:.1f} %")
+                st.caption(" + ".join(BLOC_PARTIES[b]) if b in p_maj else "SD vågmästare")
 
         # Sannolikhetsstaplar
         fig_prob = go.Figure()
         for label, val, color in [
-            ("Högerblocket", p_h_maj, "#29BFA2"),
-            ("Vänsterblocket", p_v_maj, "#EF718C"),
+            *((b, p, BLOC_COLORS.get(b, "#888")) for b, p in p_maj.items()),
             ("Inget block", p_none, "#999999"),
         ]:
             fig_prob.add_trace(go.Bar(
@@ -2700,11 +2685,8 @@ mått: **MAE** (medelabsolut fel) och **RMSE** (root mean squared error).
 
         # ── Mandatfördelning per block (histogram) ──
         st.subheader("Fördelning av riksdagsmandat per block")
-        col1, col2 = st.columns(2)
-        for col_obj, bloc_arr, bloc_name, color in [
-            (col1, bh, "Högerblocket", "#29BFA2"),
-            (col2, bv, "Vänsterblocket", "#EF718C"),
-        ]:
+        for col_obj, (bloc_name, bloc_arr) in zip(st.columns(len(sim["blocs"])), sim["blocs"].items()):
+            color = BLOC_COLORS.get(bloc_name, "#888")
             with col_obj:
                 fig_hist = go.Figure()
                 fig_hist.add_trace(go.Histogram(

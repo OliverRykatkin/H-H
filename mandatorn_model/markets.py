@@ -37,12 +37,11 @@ EVENTS: dict[str, str] = {
     "which-coalition-will-form-the-next-swedish-government": "Nästa regeringskoalition",
 }
 
-# Marknadens kandidat → modellens fråga (questions.toml). Den som jämförs är inte samma sak:
-# marknaden gäller regeringsbildningen efter valet 2026, modellen "större stöd" i ett val idag.
-COMPARISONS: list[dict] = [
-    {"event": "next-prime-minister-of-sweden", "label": "Magdalena Andersson", "question": "vansterunderlaget-storre"},
-    {"event": "next-prime-minister-of-sweden", "label": "Ulf Kristersson", "question": "hogerunderlaget-storre"},
-]
+# Marknadens kandidat → modellens fråga (questions.toml), t.ex.
+#   {"event": "<slug>", "label": "<utfall>", "question": "<fråga-id>"}
+# Tom sedan regeringsbildningen 2026-11-30: statsministermarknaden är avgjord (Kristersson) och
+# underlagsfrågorna har bytt innebörd (D25). Fyll på när det finns marknader om valet 2030.
+COMPARISONS: list[dict] = []
 
 MIN_DISPLAY_P = 0.005     # marknader under 0,5 % sparas inte (placeholders och chanslösa)
 PRICE_DECIMALS = 4
