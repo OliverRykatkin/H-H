@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-01T02:59:41Z",
+ "fetchedAt": "2026-12-02T03:24:02Z",
  "source": "Polymarket",
  "events": [
   {
@@ -16,14 +16,14 @@
    "title": "Nästa regeringskoalition",
    "url": "https://polymarket.com/event/which-coalition-will-form-the-next-swedish-government",
    "endDate": "2027-08-01",
-   "volume": 759601,
-   "liquidity": 410165,
+   "volume": 764541,
+   "liquidity": 341685,
    "outcomes": [
     {
      "label": "M + KD + L + C",
-     "p": 0.9965,
-     "bid": 0.996,
-     "ask": 0.997
+     "p": 0.996,
+     "bid": 0.993,
+     "ask": 0.999
     }
    ]
   }
