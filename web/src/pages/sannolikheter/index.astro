@@ -6,7 +6,7 @@ import MarketsSection from "../../components/MarketsSection.astro";
 import CoalitionBuilder from "../../islands/CoalitionBuilder";
 import { PARTY_COLORS, TOTAL_SEATS } from "@contracts/constants";
 import * as D from "../../lib/data";
-import { partyName, dateSv, slugify } from "../../lib/format";
+import { partyName, slugify } from "../../lib/format";
 import { displayPct, verbal } from "../../lib/text/scale";
 import { formatNumber, formatInteger } from "../../lib/text/grammar";
 import { blocColor, blocLabel, isPartyBloc } from "../../lib/blocOrder";
@@ -39,9 +39,9 @@ const jsonLd = {
   <h1>Hur sannolikt är det att …</h1>
   <p class="lede">
     Sannolikheterna bygger på {formatInteger(sim.nSims)} simuleringar av valet {nat.nextElection.slice(0, 4)},{" "}
-    {sim.horizonDays} dagar framåt. Mest sannolikt utfall för majoriteten: {top.name.toLocaleLowerCase("sv-SE") === "inget block" ? `${blocLabel(top.name).replace(/^Inget block/, "inget block får egen majoritet")}` : `${top.name} får egen majoritet`} ({displayPct(top.p)}, {verbal(top.p).toLocaleLowerCase("sv-SE")}).
+    {formatInteger(sim.horizonDays)} dagar framåt. Mest sannolikt utfall för majoriteten: {top.name.toLocaleLowerCase("sv-SE") === "inget block" ? `${blocLabel(top.name).replace(/^Inget block/, "inget block får egen majoritet")}` : `${top.name} får egen majoritet`} ({displayPct(top.p)}, {verbal(top.p).toLocaleLowerCase("sv-SE")}).
   </p>
-  <p class="small muted">Uppdaterad {dateSv(nat.referenceDate)}. Osäkerheten växer med tiden kvar till valet. Simuleringar visar aldrig 0 eller 100 procent — mindre än 1 procent visas som &lt;1 %.</p>
+  <p class="small muted">Osäkerheten växer med tiden kvar till valet. Simuleringar visar aldrig 0 eller 100 procent — mindre än 1 procent visas som &lt;1 %.</p>
 
   <div class="grid grid-3">
     {probs.questions.map((q) => <ProbCard q={q} />)}

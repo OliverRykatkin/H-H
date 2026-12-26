@@ -53,12 +53,13 @@ export function majorityLine(total) {
 }
 
 export const HEMI_NUMBER_X = { left: 236, right: 364 };
-export const HEMI_NUMBER_Y = 262;
+/** Baslinjen ligger nära bågens fot, där det fria utrymmet är bredast: siffrorna når aldrig prickarna (tests/hemicycle.test.ts). */
+export const HEMI_NUMBER_Y = 290;
 
 /** Blocksiffrornas x-lägen (vänster → höger) och teckenstorlek för n block i bågens mitt. */
 /** @param {number} n */
 export function hemiNumbers(n) {
   return n <= 2
-    ? { xs: [HEMI_NUMBER_X.left, HEMI_NUMBER_X.right].slice(0, n), size: 54 }
-    : { xs: [210, 300, 390].slice(0, n), size: 44 };
+    ? { xs: [HEMI_NUMBER_X.left, HEMI_NUMBER_X.right].slice(0, n), size: 50 }
+    : { xs: [213, 300, 387].slice(0, n), size: 38 };
 }

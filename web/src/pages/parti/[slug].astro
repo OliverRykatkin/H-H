@@ -6,7 +6,7 @@ import EntityBiasTable from "../../components/EntityBiasTable.astro";
 import EntityPollTable from "../../components/EntityPollTable.astro";
 import { PARTIES, PARTY_COLORS, BASELINE_YEAR, NEXT_ELECTION_YEAR } from "@contracts/constants";
 import * as D from "../../lib/data";
-import { pct, signed, signedInt, partyName, slugify, changeClass, dateSv } from "../../lib/format";
+import { pct, signed, signedInt, partyName, slugify, changeClass, dateSv, fieldPeriod } from "../../lib/format";
 import { partyIngress } from "../../lib/text/ingress";
 import { displayPct } from "../../lib/text/scale";
 
@@ -105,7 +105,7 @@ const jsonLd = { "@context": "https://schema.org", "@type": "PoliticalParty", na
           return (
             <tr>
               <th scope="row"><a href={`/institut/${slugify(p.institute)}/`}>{p.institute}</a></th>
-              <td class="small">{p.fieldFrom && p.fieldTo ? `${p.fieldFrom} – ${p.fieldTo}` : `publ. ${p.published}`}</td>
+              <td class="small">{fieldPeriod(p, nat.referenceDate.slice(0, 4))}</td>
               <td class="r">{pct(v)}</td>
               <td class={`r ${changeClass(v - est.share)}`}>{signed(v - est.share)}</td>
             </tr>

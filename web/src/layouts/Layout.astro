@@ -4,7 +4,9 @@ import dm700 from "@fontsource/dm-sans/files/dm-sans-latin-700-normal.woff2?url"
 import serif400 from "@fontsource/source-serif-4/files/source-serif-4-latin-400-normal.woff2?url";
 import "../styles/global.css";
 import { PARTY_COLORS } from "@contracts/constants";
-import { manifest, dataUrl, eu } from "../lib/release";
+import { manifest, dataUrl, eu, computedAt, RELEASE_DIR, EU_RELEASE_DIR } from "../lib/release";
+import { dateSv } from "../lib/format";
+import { clock } from "../lib/text/time";
 
 interface Props {
   title: string;
@@ -25,14 +27,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const fullTitle = title === "Mandatorn" ? title : `${title} – Mandatorn`;
 const partyVars = Object.entries(PARTY_COLORS).map(([p, c]) => `--party-${p}:${c}`).join(";");
 const plausible = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN;
-// Två nivåer: själva prognosen först, resten dämpat till höger.
-const navMain = [
-  ["/", "Översikt"], ["/mandat/", "Mandat"], ["/sannolikheter/", "Sannolikheter"],
-  ["/valkretsar/", "Valkretsar"], ["/kommuner/", "Kommuner"], ["/regioner/", "Regioner"],
-];
+// De viktigaste sidorna syns alltid; resten ligger under "Mer" på små skärmar.
+const navMain = [["/", "Översikt"], ["/mandat/", "Mandat"], ["/sannolikheter/", "Sannolikheter"], ["/valkretsar/", "Valkretsar"]];
 const navMore = [
-  ["/partier/", "Partier"], ["/institut/", "Institut"], ["/valnatt/", "Valnatt"],
-  ["/data/", "Öppen data"], ["/eu/", "EU-valet"], ["/om/", "Metod"],
+  ["/partier/", "Partier"], ["/kommuner/", "Kommuner"], ["/regioner/", "Regioner"], ["/institut/", "Institut"],
+  ["/valnatt/", "Valnatt"], ["/data/", "Öppen data"], ["/eu/", "EU-valet"], ["/om/", "Metod"],
 ];
 const euMain = [
   ["/eu/", "Översikt"], ["/eu/partier/", "Partier"], ["/eu/sannolikheter/", "Sannolikheter"], ["/eu/valnatt/", "Valnatt"],
@@ -41,8 +40,8 @@ const euMore = [["/eu/data/", "Öppen data"], ["/eu/metod/", "Metod"], ["/", "Ri
 const [menuMain, menuMore] = isEu ? [euMain, euMore] : [navMain, navMore];
 const path = Astro.url.pathname;
 const isCurrent = (href: string) => (href === "/" || href === "/eu/" ? path === href : path.startsWith(href));
-// Valsedelsband: riksdag gul (standard), region blå, kommun grå, EU mörkblå.
-const ballot = isEu || path.startsWith("/eu/") ? "eu" : /^\/regioner?\//.test(path) ? "rf" : /^\/kommun(er)?\//.test(path) ? "kf" : "rd";
+const run = computedAt(isEu ? EU_RELEASE_DIR : RELEASE_DIR, m);
+const runLabel = `${dateSv(run)}${run === m.generatedAt ? "" : ` kl. ${clock(run)}`}`;
 ---
 <!doctype html>
 <html lang="sv">
@@ -81,14 +80,15 @@ const ballot = isEu || path.startsWith("/eu/") ? "eu" : /^\/regioner?\//.test(pa
   </head>
   <body>
     <a class="skip" href="#main">Hoppa till innehållet</a>
-    <header class="site-header" data-val={ballot}>
+    <header class="site-header">
       <div class="wrap">
         <a class="brand" href="/">Mandatorn</a>
         <nav class="nav" aria-label="Huvudmeny">
           <div class="nav-main">
             {menuMain.map(([href, label]) => <a href={href} aria-current={isCurrent(href) ? "page" : undefined}>{label}</a>)}
           </div>
-          <div class="nav-more">
+          <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-more">Mer</button>
+          <div class="nav-more" id="nav-more">
             {menuMore.map(([href, label]) => <a href={href} aria-current={isCurrent(href) ? "page" : undefined}>{label}</a>)}
           </div>
         </nav>
@@ -100,18 +100,31 @@ const ballot = isEu || path.startsWith("/eu/") ? "eu" : /^\/regioner?\//.test(pa
     </main>
     <footer class="site-footer">
       <div class="wrap">
-        <p>
-          Mandatorn är en oberoende statistisk modell, inte ett officiellt valresultat.
-          Data: opinionsmätningar via <a href="https://github.com/MansMeg/SwedishPolls">SwedishPolls</a> (CC0),
-          valresultat från <a href="https://www.val.se">Valmyndigheten</a>.
+        <p class="sender">
+          <strong>Mandatorn görs av Oliver Rykatkin, som ansvarar för modellen och sajten.</strong><br />
+          <a href="mailto:oliver.rykatkin@gmail.com">oliver.rykatkin@gmail.com</a>
         </p>
         <p>
-          <a href="/data/">Öppen data</a> (CC BY-NC 4.0) · <a href="/licens/">Licens</a> ·
-          <a href="/om/">Metod</a> · <a href="/status/">Status</a> · <a href="/integritet/">Integritet</a> ·
-          Release <span class="num">{m.release.slice(0, 12)}</span> ({m.generatedAt.slice(0, 10)})
+          <a href="https://github.com/OliverRykatkin/H-H">GitHub</a> · <a href="/status/">Status</a> · <a href="/licens/">Licens</a> ·{" "}
+          <a href="/om/">Metod</a> · <a href="/data/">Öppen data</a> · <a href="/integritet/">Integritet</a>
         </p>
+        <p>
+          Prognosen är en statistisk modell, inte ett officiellt valresultat. Opinionsmätningarna kommer via{" "}
+          <a href="https://github.com/MansMeg/SwedishPolls">SwedishPolls</a> (CC0) och valresultaten från <a href="https://www.val.se">Valmyndigheten</a>.
+        </p>
+        <p class="num">Modellversion {m.modelVersion.slice(0, 7)}, senast beräknad {runLabel}.</p>
       </div>
     </footer>
+    <script>
+      const toggle = document.querySelector<HTMLButtonElement>(".nav-toggle");
+      toggle?.addEventListener("click", () => toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") !== "true")));
+      // Tabeller som är bredare än skärmen ska gå att rulla med tangentbordet.
+      const wide = () => document.querySelectorAll<HTMLElement>(".table-scroll").forEach((el) => {
+        if (el.scrollWidth > el.clientWidth) el.tabIndex = 0; else el.removeAttribute("tabindex");
+      });
+      wide();
+      addEventListener("resize", wide);
+    </script>
     <script>
       import { releaseStatus, ReleaseError } from "../lib/client/release";
       import { startNowcastPolling } from "../lib/client/live";

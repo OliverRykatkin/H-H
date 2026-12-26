@@ -24,7 +24,7 @@ const description = `Sannolikheter för EU-valet ${nat.electionDate.slice(0, 4)}
   <div class="table-scroll">
     <table>
       <caption>Sannolikhet att komma över {Math.round(nat.threshold * 100)} %-spärren och att bli största parti.</caption>
-      <thead><tr><th>Parti</th><th class="r">Över spärren</th><th></th><th class="r">Största parti</th><th class="r">Mandat (median)</th><th class="r">90 % intervall</th></tr></thead>
+      <thead><tr><th>Parti</th><th class="r">Över spärren</th><th>Bedömning</th><th class="r">Största parti</th><th class="r">Mandat (median)</th><th class="r">90 % intervall</th></tr></thead>
       <tbody>
         {parties.map((p) => (
           <tr>

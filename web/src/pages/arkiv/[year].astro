@@ -5,8 +5,9 @@ import { BLOC_PARTIES_TIDO, PARTIES, PARTY_COLORS } from "@contracts/constants";
 import { archive, results } from "../../lib/data";
 import { paths } from "../../lib/release";
 import { pct, signed, partyName, dateSv } from "../../lib/format";
+import { blocColor } from "../../lib/blocOrder";
 import { displayPct } from "../../lib/text/scale";
-import { sentences } from "../../lib/text/grammar";
+import { formatInteger, formatNumber, sentences } from "../../lib/text/grammar";
 
 export function getStaticPaths() {
   const years = new Set([...paths("archive/"), ...paths("results/")].map((p) => p.split("/")[1].replace(".json", "")));
@@ -44,7 +45,7 @@ const description = a ? `Mandatorns prognos inför riksdagsvalet ${year} jämfö
   <p class="lede">{ingress}</p>
   {a && weekBefore && (
     <>
-  <p class="banner warn small">{a!.note} Modellversion {a!.modelVersion.slice(0, 10)}, {a!.nSims.toLocaleString("sv-SE")} simuleringar per dag.</p>
+  <p class="banner warn small">{a!.note} Modellversion {a!.modelVersion.slice(0, 10)}, {formatInteger(a!.nSims)} simuleringar per dag.</p>
 
   <h2>Skattat stöd det sista året</h2>
   <LineChart dates={dates} title={`Skattat partistöd inför valet ${year}`}
@@ -53,8 +54,8 @@ const description = a ? `Mandatorns prognos inför riksdagsvalet ${year} jämfö
   <h2>Sannolikhet för egen majoritet</h2>
   <LineChart dates={dates} title="Sannolikhet för egen majoritet per block" yMin={0} yMax={100} refLine={50}
     series={[
-      { key: "V", label: "Vänsterblocket", color: "#c2405f", values: a!.days.map((d) => d.pMajority["Vänsterblocket"] * 100) },
-      { key: "H", label: "Högerblocket", color: "#1f8f78", values: a!.days.map((d) => d.pMajority["Högerblocket"] * 100) },
+      { key: "V", label: "Vänsterblocket", short: "Vänster", color: blocColor("Vänsterblocket"), values: a!.days.map((d) => d.pMajority["Vänsterblocket"] * 100) },
+      { key: "H", label: "Högerblocket", short: "Höger", color: blocColor("Högerblocket"), values: a!.days.map((d) => d.pMajority["Högerblocket"] * 100) },
     ]} />
 
   <h2>En vecka före valet jämfört med utfallet</h2>
@@ -99,7 +100,7 @@ const description = a ? `Mandatorns prognos inför riksdagsvalet ${year} jämfö
             {res.constituencies.map((c) => (
               <tr>
                 <td>{c.name}</td>
-                {PARTIES.map((p) => <td class="r small">{c.shares[p] != null ? String(c.shares[p].toFixed(1)).replace(".", ",") : "–"}<br /><span class="muted">{(c.fixed[p] ?? 0) + (c.adjustment[p] ?? 0) || ""}</span></td>)}
+                {PARTIES.map((p) => <td class="r small">{c.shares[p] != null ? formatNumber(c.shares[p]) : "–"}<br /><span class="muted">{(c.fixed[p] ?? 0) + (c.adjustment[p] ?? 0) || ""}</span></td>)}
                 <td class="r">{c.fixedSeats + Object.values(c.adjustment).reduce((x, y) => x + y, 0)}</td>
               </tr>
             ))}

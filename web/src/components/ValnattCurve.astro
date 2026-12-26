@@ -1,5 +1,6 @@
 ---
 /** Statisk felkurva för valnatten: genomsnittligt fel per parti, råräkning mot nowcast. */
+import { formatNumber } from "../lib/text/grammar";
 interface Props { curve: { time?: unknown; raw?: unknown; nowcast?: unknown }[] }
 const rows = Astro.props.curve.map((c) => ({ t: Date.parse(String(c.time)), raw: c.raw as number | null, nc: c.nowcast as number }));
 const W = 760, H = 240, L = 36, R = 12, T = 12, B = 26;
@@ -13,11 +14,11 @@ const ticks = Array.from({ length: Math.round(yMax / 0.5) + 1 }, (_, i) => i * 0
 const hh = (t: number) => new Intl.DateTimeFormat("sv-SE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Stockholm" }).format(new Date(t));
 ---
 <figure>
-  <svg class="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Genomsnittligt fel per parti under valnatten, råräkning och nowcast">
-    {ticks.map((v) => <g><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="#e2e4e0" /><text x={L - 6} y={y(v) + 4} text-anchor="end" font-size="11" fill="#5c5f63">{v.toFixed(1).replace(".", ",")}</text></g>)}
+  <div class="table-scroll"><svg class="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Genomsnittligt fel per parti under valnatten, råräkning och nowcast">
+    {ticks.map((v) => <g><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="#e2e4e0" /><text x={L - 6} y={y(v) + 4} text-anchor="end" font-size="11" fill="#5c5f63">{formatNumber(v)}</text></g>)}
     {hours.map((r) => <text x={x(r.t)} y={H - 8} text-anchor="middle" font-size="11" fill="#5c5f63">{hh(r.t)}</text>)}
     <polyline points={line("raw")} fill="none" stroke="#999" stroke-width="2" />
-    <polyline points={line("nc")} fill="none" stroke="#1f8f78" stroke-width="2.5" />
-  </svg>
-  <figcaption class="small muted">Genomsnittligt fel per parti mot slutresultatet (procentenheter). Grå = råräkning, grön = nowcast. Skalan är kapad vid {yMax.toFixed(1).replace(".", ",")} pe.</figcaption>
+    <polyline points={line("nc")} fill="none" stroke="#0b5cad" stroke-width="2.5" />
+  </svg></div>
+  <figcaption class="small muted">Genomsnittligt fel per parti mot slutresultatet (procentenheter). Grå = råräkning, blå = nowcast. Skalan är kapad vid {formatNumber(yMax)} pe.</figcaption>
 </figure>

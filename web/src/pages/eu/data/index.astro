@@ -2,6 +2,7 @@
 import Layout from "../../../layouts/Layout.astro";
 import { dataUrl, eu } from "../../../lib/release";
 import { dateSv } from "../../../lib/format";
+import { formatInteger } from "../../../lib/text/grammar";
 
 interface Schema { title: string; attribution: string; columns: { name: string; description: string; type: string }[] }
 const m = eu.manifest();
@@ -11,7 +12,7 @@ const files = eu.paths("open/").filter((p) => p.endsWith(".csv")).map((p) => {
   return { name: p.slice("open/".length), schema: eu.readJSON<Schema>(p.replace(".csv", ".schema.json")), size: e.size, sha256: e.sha256 };
 });
 const draws = m.files.find((f) => f.path === "open/draws.parquet");
-const kb = (n: number) => `${(n / 1024).toFixed(0)} kB`;
+const kb = (n: number) => `${formatInteger(n / 1024)} kB`;
 const description = "EU-prognosen som öppen data: CSV-filer och simuleringsdragningar på stabila adresser, licens CC BY-NC 4.0.";
 ---
 <Layout title="EU-valet: öppen data" description={description} eu>

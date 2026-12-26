@@ -7,7 +7,7 @@ import { BLOC_COLORS, BLOC_PARTIES, BLOC_PARTIES_TIDO, NO_MAJORITY } from "@cont
 
 const ORDER = [...Object.keys(BLOC_PARTIES), ...Object.keys(BLOC_PARTIES_TIDO), NO_MAJORITY];
 const RANK: Record<string, number> = Object.fromEntries(ORDER.map((n, i) => [n, i]));
-const TIDO_COLORS: Record<string, string> = { "Vänsterblocket": "#c2405f", "Högerblocket": "#1f8f78" };
+const TIDO_COLORS: Record<string, string> = { "Vänsterblocket": BLOC_COLORS["Rödgröna"], "Högerblocket": BLOC_COLORS["Regeringspartierna"] };
 
 export const blocRank = (name: string) => RANK[name] ?? ORDER.length;
 export const sortBlocs = <T>(items: readonly T[], nameOf: (t: T) => string): T[] =>

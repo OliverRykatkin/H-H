@@ -15,8 +15,7 @@ import { HEMI_ORDER, HEMI_DOT, HEMI_NUMBER_Y, hemiNumbers, hemicycleDots, majori
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const TOTAL = 349;
-const INK = "#111213", MUTED = "#5c5f63", ACCENT = "#0b5cad", LEFT = "#c2405f", RIGHT = "#1f8f78", TRACK = "#ebebeb", GHOST = "#e4e4e4";
-const COLORS = { M: "#52BDEC", L: "#006AB3", C: "#009933", KD: "#000077", S: "#E8112D", V: "#AF0000", MP: "#83CF39", SD: "#DDDD00" };
+const INK = "#111213", MUTED = "#5c5f63", ACCENT = "#0b5cad", TRACK = "#ebebeb", GHOST = "#e4e4e4";
 const NAMES = { M: "Moderaterna", L: "Liberalerna", C: "Centerpartiet", KD: "Kristdemokraterna", S: "Socialdemokraterna", V: "Vänsterpartiet", MP: "Miljöpartiet", SD: "Sverigedemokraterna" };
 const MONTHS = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"];
 /** En JSON-konstant ur de genererade kontrakten (contracts/ts/constants.ts, tools/gen_contracts.py). */
@@ -26,6 +25,7 @@ const generatedConst = (name) => {
   if (!m) throw new Error(`${name} saknas i contracts/ts/constants.ts`);
   return JSON.parse(m[1]);
 };
+const COLORS = generatedConst("PARTY_COLORS");
 const VERBAL = JSON.parse(fs.readFileSync(path.join(here, "..", "..", "contracts", "verbal_scale.json"), "utf-8"));
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -80,7 +80,7 @@ function hemi({ x, y, s, seats, colors = COLORS, numbers = null, majority = fals
 const dateSv = (iso) => { const d = new Date(`${iso}T12:00:00Z`); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
 
 /** Blockfärg: release-namnet slås upp i ctx.blocColors (contracts), Tidöerans namn har fasta färger. */
-const blocColorOf = (ctx, name) => ctx.blocColors[name] ?? { Vänsterblocket: LEFT, Högerblocket: RIGHT }[name] ?? MUTED;
+const blocColorOf = (ctx, name) => ctx.blocColors[name] ?? { Vänsterblocket: ctx.blocColors["Rödgröna"], Högerblocket: ctx.blocColors["Regeringspartierna"] }[name] ?? MUTED;
 /** Blocken i visningsordning (national.json-ordningen är redan vänster → höger efter blocOrder). */
 const orderedBlocs = (ctx) => [...ctx.nat.blocs].sort((a, b) => ctx.blocRank(a.name) - ctx.blocRank(b.name));
 

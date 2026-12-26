@@ -4,6 +4,7 @@ import path from "node:path";
 import Layout from "../../layouts/Layout.astro";
 import { manifest, paths, readJSON, dataUrl, RELEASE_DIR } from "../../lib/release";
 import { dateSv } from "../../lib/format";
+import { formatInteger } from "../../lib/text/grammar";
 
 interface Schema { title: string; license: string; attribution: string; columns: { name: string; description: string; type: string }[] }
 const m = manifest();
@@ -25,7 +26,7 @@ const changelogRows = fs.existsSync(changelogPath)
   ? fs.readFileSync(changelogPath, "utf-8").split("\n").filter((l) => l.startsWith("|") && !l.includes("---") && !l.startsWith("| Datum"))
       .map((l) => l.split("|").slice(1, -1).map((c) => c.trim()))
   : [];
-const kb = (n: number) => `${(n / 1024).toFixed(0)} kB`;
+const kb = (n: number) => `${formatInteger(n / 1024)} kB`;
 const description = "Mandatorns prognoser som öppen data: CSV-filer på stabila adresser, versionerade releaser med kontrollsummor, licens CC BY-NC 4.0.";
 const jsonLd = {
   "@context": "https://schema.org", "@type": "DataCatalog", name: "Mandatorn – öppen data", url: "https://mandatorn.se/data/",

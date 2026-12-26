@@ -1,5 +1,7 @@
+import { formatNumber } from "../text/grammar";
+
 interface HoverSeries { pk?: string[]; n: string; c: string; v: (number | null)[]; lo?: (number | null)[]; hi?: (number | null)[] }
-interface HoverData { x: number[]; l: string[]; s: HoverSeries[]; T: number; B: number; d?: number; u?: string; polls?: boolean; t0?: number; t1?: number; L?: number; R?: number; W?: number; y0?: number; y1?: number }
+interface HoverData { x: number[]; l?: string[]; d0?: string; di?: number[]; s: HoverSeries[]; T: number; B: number; d?: number; u?: string; polls?: boolean; t0?: number; t1?: number; W?: number; y0?: number; y1?: number }
 interface PollsData { parties: string[]; inst: string[]; polls: (string | number | null)[][] }
 interface Dot { x: number; y: number; si: number; poll: (string | number | null)[] }
 
@@ -16,14 +18,24 @@ async function fetchPolls(): Promise<PollsData | null> {
   }
 }
 const loadPolls = () => (pollsPromise ??= fetchPolls());
-const num = (v: number, d: number) => v.toFixed(d).replace(".", ",");
+const num = formatNumber;
+/** Prick som förblir rund när ytan sträcks i sidled: nollängdssegment med rund ände och skalfri linjebredd. */
+function makeDot(color: string, size: number): SVGPathElement {
+  const p = document.createElementNS(NS, "path");
+  p.setAttribute("stroke", color);
+  p.setAttribute("stroke-width", String(size));
+  p.setAttribute("stroke-linecap", "round");
+  return p;
+}
+const place = (p: SVGPathElement, x: number, y: number) => p.setAttribute("d", `M${x.toFixed(1)} ${y.toFixed(1)}h0`);
 
 function init(svg: SVGSVGElement) {
   const data: HoverData = JSON.parse(svg.dataset.hover ?? "null");
   const fig = svg.parentElement;
   if (!data || !fig || !data.x.length) return;
   const digits = data.d ?? 1, unit = data.u ?? " %";
-  const vbW = svg.viewBox.baseVal.width;
+  const vbW = svg.viewBox.baseVal.width, vbH = svg.viewBox.baseVal.height;
+  const labels = data.l ?? (data.di ?? []).map((d) => dateLabel(new Date(Date.parse(data.d0 as string) + d * 86_400_000).toISOString()));
 
   const g = document.createElementNS(NS, "g");
   g.setAttribute("pointer-events", "none");
@@ -35,19 +47,11 @@ function init(svg: SVGSVGElement) {
   rule.setAttribute("stroke-width", "1");
   g.append(rule);
   const dots = data.s.map((s) => {
-    const c = document.createElementNS(NS, "circle");
-    c.setAttribute("r", "3.5");
-    c.setAttribute("fill", s.c);
-    c.setAttribute("stroke", "#fff");
-    c.setAttribute("stroke-width", "1.5");
+    const c = makeDot(s.c, 9);
     g.append(c);
     return c;
   });
-  const ring = document.createElementNS(NS, "circle");
-  ring.setAttribute("r", "5");
-  ring.setAttribute("fill", "none");
-  ring.setAttribute("stroke", "#111");
-  ring.setAttribute("stroke-width", "1.5");
+  const ring = makeDot("#111", 9);
   ring.setAttribute("visibility", "hidden");
   g.append(ring);
   svg.append(g);
@@ -75,11 +79,11 @@ function init(svg: SVGSVGElement) {
       const idx = new Map<string, number>(pd.parties.map((p, i): [string, number] => [p, i + 2]));
       const grp = document.createElementNS(NS, "g");
       grp.setAttribute("pointer-events", "none");
-      const L = data.L!, R = data.R!, W = data.W!, t0 = data.t0!, t1 = data.t1!;
+      const W = data.W!, t0 = data.t0!, t1 = data.t1!;
       for (const poll of pd.polls) {
         const t = Date.parse(poll[0] as string);
         if (t < t0 || t > t1) continue;
-        const x = L + ((t - t0) / (t1 - t0)) * (W - L - R);
+        const x = ((t - t0) / (t1 - t0)) * W;
         data.s.forEach((s, si) => {
           let sum = 0;
           for (const p of s.pk ?? []) {
@@ -88,12 +92,9 @@ function init(svg: SVGSVGElement) {
             sum += v as number;
           }
           const y = Math.min(data.B, Math.max(data.T, yOf(sum)));
-          const c = document.createElementNS(NS, "circle");
-          c.setAttribute("cx", x.toFixed(1));
-          c.setAttribute("cy", y.toFixed(1));
-          c.setAttribute("r", "2");
-          c.setAttribute("fill", s.c);
-          c.setAttribute("fill-opacity", "0.5");
+          const c = makeDot(s.c, 4);
+          c.setAttribute("stroke-opacity", "0.4");
+          place(c, x, y);
           grp.append(c);
           pollDots.push({ x, y, si, poll: [...poll.slice(0, 1), pd.inst[poll[1] as number], sum] });
         });
@@ -108,8 +109,7 @@ function init(svg: SVGSVGElement) {
     rule.setAttribute("x1", String(d.x));
     rule.setAttribute("x2", String(d.x));
     dots.forEach((c) => c.setAttribute("visibility", "hidden"));
-    ring.setAttribute("cx", String(d.x));
-    ring.setAttribute("cy", String(d.y));
+    place(ring, d.x, d.y);
     ring.setAttribute("visibility", "visible");
     const s = data.s[d.si];
     tip.replaceChildren();
@@ -133,13 +133,14 @@ function init(svg: SVGSVGElement) {
   function show(ev: PointerEvent) {
     const r = svg.getBoundingClientRect();
     const vx = ((ev.clientX - r.left) / r.width) * vbW;
-    const vy = ((ev.clientY - r.top) / r.width) * vbW;
-    const reach = (9 * vbW) / r.width;
-    let best: Dot | null = null, bd = reach * reach;
+    const vy = ((ev.clientY - r.top) / r.height) * vbH;
+    // Avstånd i skärmpixlar: ytan har olika skala i sidled och höjdled.
+    const sx = r.width / vbW, sy = r.height / vbH;
+    let best: Dot | null = null, bd = 9 * 9;
     for (const d of pollDots) {
-      const dx = d.x - vx;
+      const dx = (d.x - vx) * sx;
       if (dx * dx > bd) continue;
-      const dd = dx * dx + (d.y - vy) ** 2;
+      const dd = dx * dx + ((d.y - vy) * sy) ** 2;
       if (dd <= bd) { bd = dd; best = d; }
     }
     if (best) return showPoll(best, ev);
@@ -153,14 +154,13 @@ function init(svg: SVGSVGElement) {
       const v = s.v[i];
       if (v == null) { dots[k].setAttribute("visibility", "hidden"); return; }
       dots[k].setAttribute("visibility", "visible");
-      dots[k].setAttribute("cx", String(x));
-      dots[k].setAttribute("cy", String(yOf(v)));
+      place(dots[k], x, yOf(v));
       rows.push({ s, v });
     });
     if (data.s.length > 2) rows.sort((a, b) => b.v - a.v);
     tip.replaceChildren();
     const head = document.createElement("strong");
-    head.textContent = data.l[i];
+    head.textContent = labels[i];
     tip.append(head);
     for (const { s, v } of rows) {
       const line = document.createElement("div");

@@ -7,87 +7,59 @@ import type {
 } from "@contracts/contracts";
 import { BASELINE_YEAR, NEXT_ELECTION_YEAR, PARTY_NAMES, TOTAL_SEATS } from "@contracts/constants";
 import {
-  bloc, capitalize, formatInteger, genitive, list, listPhrase, localParty, numberWord, party, percent, pp,
+  bloc, capitalize, formatInteger, formatNumber, genitive, list, localParty, numberWord, party, percent, pp,
   pronoun, seats, sentences, signedPp, type NounPhrase,
 } from "./grammar";
-import { probabilityPhrase, probabilityValue, verbalLower } from "./scale";
+import { probabilityValue } from "./scale";
 import { clock, electionCountdown } from "./time";
 
 const MAJORITY = Math.floor(TOTAL_SEATS / 2) + 1;
-/** Skillnad i majoritetssannolikhet under vilken läget kallas jämnt. */
-const EVEN_GAP = 0.1;
-/** Partier med lägre sannolikhet än så att klara spärren nämns. */
-const THRESHOLD_RISK = 0.9;
 
 function argmax<T>(items: T[], key: (t: T) => number): T {
   return items.reduce((best, x) => (key(x) > key(best) ? x : best));
 }
 
-function changeClause(np: NounPhrase, change: number, year: number): string {
-  const v = Number(change.toFixed(1));
-  const who = capitalize(pronoun(np));
-  if (v === 0) return `${who} ligger kvar på samma nivå som i valet ${year}`;
-  return `${who} har ${v > 0 ? "ökat" : "minskat"} med ${pp(v)} sedan valet ${year}`;
-}
-
 // ── Nationellt ──────────────────────────────────────────────────────────────
 
-export function nationalIngress(national: National, simulation: Simulation, generatedAt: string): string {
-  // Enpartiblock (SD) kan inte få egen majoritet och tävlar inte om ledningen; deras roll är vågmästarens.
-  const contenders = national.blocs.filter((b) => b.parties.length > 1);
-  const kingmaker = national.blocs.find((b) => b.parties.length === 1);
-  const blocs = contenders.length ? contenders : national.blocs;
-  const leader = argmax(blocs, (b) => b.pMajority);
-  const other = blocs.filter((b) => b !== leader).reduce<typeof leader | null>((best, b) => (!best || b.pMajority > best.pMajority ? b : best), null) ?? leader;
-  const seatLeader = argmax(blocs, (b) => b.seats);
-  const pNone = simulation.blocs["Inget block"]?.pMajority ?? Math.max(0, 1 - leader.pMajority - other.pMajority);
-  const leaderNp = bloc(leader.name), seatNp = bloc(seatLeader.name);
-
-  // Är "inget block" det troligaste utfallet är det beskedet, inte vem som leder (D25: SD som vågmästare).
-  const noneLeads = pNone > leader.pMajority;
-  const first = noneLeads ? null : leader.pMajority - other.pMajority < EVEN_GAP
-    ? "Just nu är det jämnt mellan blocken"
-    : `Just nu är det fördel för ${leaderNp.name}`;
-
-  const today = seatLeader.seats >= MAJORITY
-    ? `Om det vore val i dag skulle ${seatNp.name} få ${seatLeader.seats} av ${TOTAL_SEATS} mandat och därmed egen majoritet`
-    : `Om det vore val i dag skulle ${seatNp.name} bli störst med ${seatLeader.seats} av ${TOTAL_SEATS} mandat, men utan egen majoritet`;
-
-  const future = `I valet ${NEXT_ELECTION_YEAR} får ${leaderNp.name} egen majoritet med ${probabilityPhrase(leader.pMajority)} (${verbalLower(leader.pMajority)})`;
-  const none = pNone >= 0.05 || noneLeads
-    ? `Med ${probabilityPhrase(pNone)} får inget av blocken egen majoritet` +
-      (kingmaker ? `, och då blir ${bloc(kingmaker.name).name} vågmästare` : "")
-    : null;
+/** Startsidans två block hålls isär: läget i dag och valdagen nämns aldrig i samma mening. Högst tre meningar per block. */
+export function nationalTodayIngress(national: National): string {
+  const blocs = national.blocs.filter((b) => b.parties.length > 1);
+  const top = argmax(blocs.length ? blocs : national.blocs, (b) => b.seats);
+  const gap = top.seats - MAJORITY;
+  const majority = gap === 0 ? "precis så många som krävs för egen majoritet"
+    : gap > 0 ? `${numberWord(gap, "neutrum")} fler än egen majoritet kräver`
+      : `${numberWord(-gap, "neutrum")} färre än egen majoritet kräver`;
+  const s1 = `${top.seats} av ${TOTAL_SEATS} mandat går till ${bloc(top.name).name}, ${majority}`;
 
   const largest = national.estimates.find((e) => e.party === national.largestParty) as PartyEstimate;
-  const largestNp = party(largest.party);
-  const largestSentence = `Största parti är ${largestNp.name} med ${percent(largest.share)}`;
-  const largestChange = largest.change != null ? changeClause(largestNp, largest.change, national.baselineYear) : null;
-
-  return sentences([
-    ...(noneLeads ? [none, today, future] : [first, today, future, none]), largestSentence, largestChange,
-    thresholdSentence(national),
-    electionCountdown(generatedAt),
-  ]);
+  const v = Number((largest.change ?? 0).toFixed(1));
+  const since = `valet ${national.baselineYear}`;
+  const trend = largest.change == null ? "" : v === 0 ? `, lika mycket som i ${since}`
+    : v > 0 ? `, ${pp(v)} mer än i ${since}` : `, trots ett tapp på ${pp(v)} sedan ${since}`;
+  const s2 = `${percent(largest.share)} gör ${party(largest.party).name} till största parti${trend}`;
+  return sentences([s1, s2, thresholdToday(national)]);
 }
 
-function thresholdSentence(national: National): string | null {
-  if (national.belowThreshold.length) {
-    const np = listPhrase(national.belowThreshold.map(party));
-    return `${np.name} ligger under riksdagsspärren på 4 procent`;
+function thresholdToday(national: National): string {
+  const share = (code: string) => percent((national.estimates.find((e) => e.party === code) as PartyEstimate).share);
+  const out = national.belowThreshold;
+  if (out.length) {
+    const seatless = out.every((p) => !national.seats[p]);
+    return `${list(out.map((p) => `${party(p).name} (${share(p)})`))} hamnar under fyraprocentsspärren${seatless ? " och blir utan mandat" : ""}`;
   }
-  const risky = national.estimates
-    .filter((e) => e.party !== "O" && e.pAboveThreshold != null && e.pAboveThreshold < THRESHOLD_RISK)
-    .sort((a, b) => (a.pAboveThreshold ?? 0) - (b.pAboveThreshold ?? 0));
-  if (!risky.length) return "Samtliga riksdagspartier ligger över spärren";
-  if (risky.length === 1) {
-    const e = risky[0];
-    return `${party(e.party).name} klarar spärren i valet ${NEXT_ELECTION_YEAR} med ${probabilityPhrase(e.pAboveThreshold ?? 0)}`;
-  }
-  const names = list(risky.map((e) => party(e.party).name));
-  const v = risky.map((e) => probabilityValue(e.pAboveThreshold ?? 0).replace(" procent", ""));
-  const values = `${v.slice(0, -1).join(", ")} respektive ${v[v.length - 1]}`;
-  return `${names} är inte säkra på att klara spärren i valet ${NEXT_ELECTION_YEAR} (${values} procents sannolikhet)`;
+  const lowest = argmax(national.estimates.filter((e) => e.party !== "O"), (e) => -e.share);
+  return `Alla riksdagspartier klarar fyraprocentsspärren, med minst marginal för ${party(lowest.party).name} (${percent(lowest.share)})`;
+}
+
+export function nationalElectionIngress(national: National, simulation: Simulation, generatedAt: string): string {
+  const blocs = national.blocs.filter((b) => b.parties.length > 1);
+  const pNone = simulation.blocs["Inget block"]?.pMajority ?? Math.max(0, 1 - national.blocs.reduce((s, b) => s + b.pMajority, 0));
+  const outcomes = [...blocs.map((b) => ({ who: bloc(b.name).name, p: b.pMajority })), { who: "inget block", p: pNone }]
+    .sort((a, b) => b.p - a.p);
+  const [top, ...rest] = outcomes;
+  const s1 = `I ${probabilityValue(top.p)} av simuleringarna får ${top.who} egen majoritet`;
+  const s2 = rest.length ? `${list(rest.map((o, i) => `${o.who} ${i === 0 ? "får det " : ""}i ${probabilityValue(o.p)}`))}` : null;
+  return sentences([s1, s2, electionCountdown(generatedAt)]);
 }
 
 // ── Parti ───────────────────────────────────────────────────────────────────
@@ -222,7 +194,7 @@ export function instituteIngress(institute: string, institutes: Institutes, base
     }
   }
   const s3 = weight && weight.mae != null
-    ? `Inför valet ${baselineYear} låg institutets mätningar i snitt ${pp(Number(weight.mae), 2)} från resultatet, vilket ger vikten ${String(Number(weight.weight).toFixed(2)).replace(".", ",")} i aggregeringen`
+    ? `Inför valet ${baselineYear} låg institutets mätningar i snitt ${pp(Number(weight.mae), 2)} från resultatet, vilket ger vikten ${formatNumber(Number(weight.weight), 2)} i aggregeringen`
     : null;
   return sentences([s1, s2, s3]);
 }

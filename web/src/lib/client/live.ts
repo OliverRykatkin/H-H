@@ -1,6 +1,6 @@
 /**
  * Uppdaterar ingress och nyckeltal i klienten när en nyare release finns.
- * Element: <p data-live="national"> / data-live="party:M" / "valkrets:<slug>" /
+ * Element: <p data-live="national-today"> / "national-election" / data-live="party:M" / "valkrets:<slug>" /
  * "kommun:<kod>" / "region:<län>" / "institute:<namn>"; nyckeltal med data-live-metric.
  * Samma mallmotor som vid bygget → samma text för samma data.
  */
@@ -8,17 +8,20 @@ import type {
   Area, Constituency, Institutes, Manifest, National, Simulation,
 } from "@contracts/contracts";
 import { TOTAL_SEATS } from "@contracts/constants";
+import { dateSv, signedInt } from "../format";
 import { wedgePaths } from "../hemicycle";
 import { fetchManifest, fetchVerified, ReleaseError } from "./release";
 import { startPoller } from "../islands/livePoll";
-import { areaIngress, constituencyIngress, instituteIngress, nationalIngress, partyIngress } from "../text/ingress";
+import { areaIngress, constituencyIngress, instituteIngress, nationalElectionIngress, nationalTodayIngress, partyIngress } from "../text/ingress";
 
 async function render(kind: string, m: Manifest): Promise<string> {
   const [type, arg] = kind.split(/:(.*)/s);
   const national = await fetchVerified<National>(m, "national.json");
   switch (type) {
-    case "national":
-      return nationalIngress(national, await fetchVerified<Simulation>(m, "simulation.json"), m.generatedAt);
+    case "national-today":
+      return nationalTodayIngress(national);
+    case "national-election":
+      return nationalElectionIngress(national, await fetchVerified<Simulation>(m, "simulation.json"), m.generatedAt);
     case "party":
       return partyIngress(arg, national, await fetchVerified<Simulation>(m, "simulation.json"));
     case "valkrets":
@@ -43,9 +46,14 @@ async function updateMetrics(m: Manifest) {
     if (kind === "bloc-seats") {
       const b = national.blocs.find((x) => x.name === key);
       if (b) el.textContent = `${b.seats} mandat`;
+    } else if (kind === "bloc-gap") {
+      const b = national.blocs.find((x) => x.name === key);
+      if (b) el.textContent = `${signedInt(b.seats - 175)} mot majoritet`;
     } else if (kind === "bloc-num") {
       const b = national.blocs.find((x) => x.name === key);
       if (b) el.textContent = String(b.seats);
+    } else if (kind === "date") {
+      el.textContent = dateSv(national.referenceDate);
     } else if (kind === "seats") {
       if (national.seats[key] != null) el.textContent = String(national.seats[key]);
     }

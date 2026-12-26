@@ -16,10 +16,10 @@ for (let t = Math.ceil(lo / 10) * 10; t <= hi; t += 10) if (t >= 0 && t <= 349) 
 const above = entries.filter(([s]) => s >= 175).reduce((a, [, v]) => a + v, 0);
 ---
 <figure>
-  <svg class="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title}: ${Math.round((above / nSims) * 100)} procent av simuleringarna ger minst 175 mandat`}>
+  <div class="table-scroll"><svg class="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title}: ${Math.round((above / nSims) * 100)} procent av simuleringarna ger minst 175 mandat`}>
     {ticks.map((t) => <text x={x(t)} y={H - 6} text-anchor="middle" font-size="11" fill="#5c5f63">{t}</text>)}
     {entries.map(([s, v]) => <rect x={x(s) - bw / 2} y={H - B - (v / max) * (H - B - 8)} width={bw} height={(v / max) * (H - B - 8)} fill={color} fill-opacity={s >= 175 ? 0.95 : 0.4} />)}
     {<g><line x1={x(175)} x2={x(175)} y1="4" y2={H - B} stroke="#111" stroke-dasharray="4 3" /><text x={x(175) + 4} y="14" font-size="11">175</text></g>}
-  </svg>
+  </svg></div>
   <figcaption class="small muted">{title}. Mörkare staplar = egen majoritet.</figcaption>
 </figure>

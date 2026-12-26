@@ -1,10 +1,12 @@
 ---
-/** Enkel statisk SVG-linjegraf: serier över datum, valfri referenslinje och slutmarkörer. */
+/** Enkel statisk linjegraf: serier över datum, valfri referenslinje, slutmarkörer och namn vid linjernas slut. */
 import { dateSv } from "../lib/format";
-interface Series { key: string; label: string; color: string; values: (number | null)[]; final?: number | null }
+import { formatNumber } from "../lib/text/grammar";
+import { CHART_W as W, pctX, spread } from "../lib/chart";
+interface Series { key: string; label: string; /** Kortnamn på smala skärmar. */ short?: string; color: string; values: (number | null)[]; final?: number | null }
 interface Props { dates: string[]; series: Series[]; title: string; yMin?: number; yMax?: number; unit?: string; refLine?: number | null; step?: number }
 const { dates, series, title, unit = "%", refLine = null, step = 3 } = Astro.props;
-const W = 760, H = 320, L = 40, R = 60, T = 12, B = 26;
+const H = 340, T = 12, B = H - 26;
 const idx: number[] = [];
 for (let i = 0; i < dates.length; i += step) idx.push(i);
 if (idx[idx.length - 1] !== dates.length - 1) idx.push(dates.length - 1);
@@ -12,35 +14,46 @@ const vals = series.flatMap((s) => [...idx.map((i) => s.values[i]), s.final ?? n
 const yMin = Astro.props.yMin ?? Math.floor(Math.min(...vals) / 5) * 5;
 const yMax = Astro.props.yMax ?? Math.ceil(Math.max(...vals) / 5) * 5;
 const t0 = Date.parse(dates[0]), t1 = Date.parse(dates[dates.length - 1]);
-const x = (d: string) => L + ((Date.parse(d) - t0) / (t1 - t0 || 1)) * (W - L - R);
-const y = (v: number) => T + (1 - (v - yMin) / (yMax - yMin || 1)) * (H - T - B);
+const x = (d: string) => ((Date.parse(d) - t0) / (t1 - t0 || 1)) * W;
+const y = (v: number) => T + (1 - (v - yMin) / (yMax - yMin || 1)) * (B - T);
 const ticks = Array.from({ length: 6 }, (_, i) => yMin + ((yMax - yMin) / 5) * i);
-const months = dates.filter((d, i) => i === 0 || d.slice(8) === "01").filter((_, i, a) => a.length <= 7 || i % 2 === 0);
+const firsts = dates.filter((d, i) => i === 0 || d.slice(8) === "01");
+// Glesa serier (backtesten) saknar ofta den första i månaden: märk då några av mätpunkterna i stället.
+const months = (firsts.length >= 4 ? firsts : dates.filter((_, i) => i % Math.ceil(dates.length / 5) === 0))
+  .filter((d, i, a) => (a.length <= 7 || i % 2 === 0) && x(d) < W * 0.97);
 const f = (n: number) => n.toFixed(1);
 const r1 = (v: number | null | undefined) => (v == null ? null : Math.round(v * 10) / 10);
 const hover = {
   x: idx.map((i) => Math.round(x(dates[i]) * 10) / 10),
   l: idx.map((i) => dateSv(dates[i])),
   s: series.map((s) => ({ n: s.label, c: s.color, v: idx.map((i) => r1(s.values[i])) })),
-  T, B: H - B, u: unit === "%" ? " %" : ` ${unit}`,
+  T, B, u: unit === "%" ? " %" : ` ${unit}`,
 };
+const hasFinal = series.some((s) => s.final != null);
+const lastOf = (s: Series) => [...s.values].reverse().find((v) => v != null) as number;
+const labels = spread(series.map((s) => ({ s, v: s.final ?? lastOf(s), y: y(s.final ?? lastOf(s)) })), 16, T, B - 4);
+const short = (s: Series) => s.short ?? (s.key.length <= 2 && hasFinal ? s.key : s.label);
+const longest = Math.max(...series.map((s) => s.label.length));
+const longestShort = Math.max(...series.map((s) => short(s).length));
 ---
 <figure class="chartfig">
-  <svg class="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title} data-hover={JSON.stringify(hover)} data-y0={yMin} data-y1={yMax}>
-    <title>{title}</title>
-    {ticks.map((v) => <g><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="#e2e4e0" /><text x={L - 6} y={y(v) + 4} text-anchor="end" font-size="11" fill="#5c5f63">{Math.round(v)}{unit === "%" ? "" : ""}</text></g>)}
-    {months.map((d) => <text x={x(d)} y={H - 8} font-size="11" fill="#5c5f63" text-anchor="middle">{d.slice(2, 7)}</text>)}
-    {refLine != null && <line x1={L} x2={W - R} y1={y(refLine)} y2={y(refLine)} stroke="#999" stroke-dasharray="3 3" />}
-    {series.map((s) => (
-      <g>
-        <polyline fill="none" stroke={s.color} stroke-width="2" points={idx.filter((i) => s.values[i] != null).map((i) => `${f(x(dates[i]))},${f(y(s.values[i] as number))}`).join(" ")} />
-        {s.final != null && <path d={`M${x(dates[dates.length - 1]) + 10},${y(s.final) - 5} l5,5 l-5,5 l-5,-5 z`} fill={s.color} stroke="#111" />}
-      </g>
-    ))}
-  </svg>
-  <figcaption class="small muted">
-    {series.map((s) => <span style="margin-right:0.9em;white-space:nowrap"><span class="swatch" style={`background:${s.color}`}></span>{s.label}</span>)}
-    {series.some((s) => s.final != null) && <><br />Romb = valresultatet.</>}
-  </figcaption>
+  <div class="plot" style={`height:${H}px;--gr:${(longest * 0.46 + 3.6).toFixed(1)}rem;--gr-s:${(longestShort * 0.42 + 3.2).toFixed(1)}rem`}>
+    <svg class="chart" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={title} data-hover={JSON.stringify(hover)} data-y0={yMin} data-y1={yMax}>
+      {ticks.map((v) => <line x1="0" x2={W} y1={y(v)} y2={y(v)} stroke="#dcded9" />)}
+      {refLine != null && <line x1="0" x2={W} y1={y(refLine)} y2={y(refLine)} stroke="#777" stroke-dasharray="3 3" />}
+      {series.map((s) => (
+        <polyline fill="none" stroke={s.color} stroke-width="2.25" points={idx.filter((i) => s.values[i] != null).map((i) => `${f(x(dates[i]))},${f(y(s.values[i] as number))}`).join(" ")} />
+      ))}
+    </svg>
+    <div class="plot-text" aria-hidden="true">
+      {ticks.map((v) => <span class="yt" style={`top:${y(v)}px`}>{formatNumber(v, yMax - yMin < 5 ? 1 : 0)}</span>)}
+      {months.map((d, i) => <span class={`xt${i % 2 ? " alt" : ""}`} style={`left:${pctX(x(d))}`}>{d.slice(2, 7)}</span>)}
+      {series.filter((s) => s.final != null).map((s) => <span class="final" style={`top:${y(s.final as number)}px;--c:${s.color}`}></span>)}
+      {labels.map((l) => (
+        <span class="end" style={`top:${l.ly}px;--c:${l.s.color}`}><span class="full">{l.s.label}</span><span class="abbr">{short(l.s)}</span> <b>{formatNumber(l.v, unit === "%" ? (yMax === 100 ? 0 : 1) : 2)}</b></span>
+      ))}
+    </div>
+  </div>
+  {hasFinal && <figcaption class="small muted">Romb och siffra = valresultatet.</figcaption>}
 </figure>
 <script>import "../lib/client/chartHover";</script>

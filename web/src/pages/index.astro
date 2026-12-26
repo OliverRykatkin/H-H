@@ -5,12 +5,14 @@ import Hemicycle from "../components/Hemicycle.astro";
 import { HEMI_ORDER } from "../lib/hemicycle";
 import ProbCard from "../components/ProbCard.astro";
 import Ingress from "../components/Ingress.astro";
-import { nationalIngress } from "../lib/text/ingress";
+import { nationalElectionIngress, nationalTodayIngress } from "../lib/text/ingress";
+import { formatInteger, formatNumber } from "../lib/text/grammar";
+import { backtests, weekError } from "../lib/backtest";
 import { displayPct } from "../lib/text/scale";
-import { BLOC_PARTIES, BLOCS_SINCE, PARTIES, PARTY_COLORS, BASELINE_YEAR } from "@contracts/constants";
+import { BLOC_PARTIES, BLOCS_SINCE, PARTIES, PARTY_COLORS, BASELINE_ELECTION_DATE, BASELINE_YEAR, NEXT_ELECTION_YEAR } from "@contracts/constants";
 import * as D from "../lib/data";
 import { sortBlocs, blocColor } from "../lib/blocOrder";
-import { pct, signed, signedInt, partyName, dateSv, changeClass, slugify } from "../lib/format";
+import { pct, signed, signedInt, partyName, dateSv, changeClass, fieldPeriod, slugify } from "../lib/format";
 
 const nat = D.national();
 const sim = D.simulation();
@@ -25,9 +27,15 @@ const legend = nat.blocs.map((bloc) => ({
   bloc, color: blocColor(bloc.name), single: bloc.parties.length === 1,
   parties: HEMI_ORDER.filter((p) => (bloc.parties as readonly string[]).includes(p)),
 }));
-const belowThreshold = nat.belowThreshold.map((p) => `${partyName(p)} (${pct(est[p].share)})`).join(", ");
 const blocKeys = sortBlocs(Object.keys(BLOC_PARTIES), (k) => k);
 const blocSeries = Object.fromEntries(blocKeys.map((k) => [k, blocColor(k)]));
+const latestBacktest = backtests()[0];
+const trend = Object.fromEntries(nat.trend.map((r) => [r.key, r]));
+const diff = (now: number, then: number | null | undefined) => (then == null ? null : now - then);
+// Partiet som rört sig mest sedan valet märks ut i trendgrafen när rörelsen är tydlig.
+const mover = nat.estimates.filter((e) => e.party !== "O").reduce((a, e) => (Math.abs(e.change ?? 0) > Math.abs(a.change ?? 0) ? e : a));
+const moverNotes = Math.abs(mover.change ?? 0) >= 3
+  ? [{ date: BASELINE_ELECTION_DATE, y: Math.max(mover.share, mover.baseline ?? 0) + 2.5, text: `${mover.party} sedan valet: ${signed(mover.change)}` }] : [];
 const description = `Mandatorns prognos för riksdagen: ${nat.blocs.map((b) => `${b.name} ${b.seats} mandat`).join(", ")}. Uppdaterad ${dateSv(nat.referenceDate)}.`;
 const jsonLd = {
   "@context": "https://schema.org", "@type": "Dataset", name: "Mandatorn – opinionsläge och mandatprognos",
@@ -38,7 +46,19 @@ const jsonLd = {
 ---
 <Layout title="Mandatorn" description={description} jsonLd={jsonLd}>
   <section class="hero">
-    <h1 class="hero-title">Opinionsläget och mandatprognosen</h1>
+    <div class="hero-top">
+      <h1 class="hero-title">Opinionsläget och mandatprognosen</h1>
+      <p class="hero-method">
+        Kalmanfilter över alla publicerade mätningar, {formatInteger(sim.nSims)} simuleringar: <a href="/om/">så fungerar modellen</a>.
+        En vecka före valet {latestBacktest.year} hade den legat {formatNumber(weekError(latestBacktest))} procentenheter fel per parti i snitt: <a href="/om/backtest/">se backtesten</a>.
+      </p>
+    </div>
+    <div class="hero-text">
+      <h2>Om det vore val i dag <span class="date" data-live-metric="date">{dateSv(nat.referenceDate)}</span></h2>
+      <Ingress text={nationalTodayIngress(nat)} live="national-today" />
+      <h2>Valet {NEXT_ELECTION_YEAR}</h2>
+      <Ingress text={nationalElectionIngress(nat, sim, nat.referenceDate)} live="national-election" />
+    </div>
     <div class="hero-figure">
       <Hemicycle seats={nat.seats} blocs={nat.blocs} />
       <div class="hero-legend">
@@ -52,39 +72,52 @@ const jsonLd = {
                 ))}
               </ul>
             )}
-            <p class="small muted">{l.single ? "Utanför regeringen" : `${signedInt(l.bloc.seats - 175)} mot majoritet · egen majoritet i valet: ${displayPct(l.bloc.pMajority)}`}</p>
+            <p class="small muted">{l.single ? "Utanför regeringen" : <span data-live-metric={`bloc-gap:${l.bloc.name}`}>{signedInt(l.bloc.seats - 175)} mot majoritet</span>}</p>
           </div>
         ))}
       </div>
     </div>
-    <div class="hero-text">
-      <Ingress text={nationalIngress(nat, sim, nat.referenceDate)} live="national" />
-      <p class="small muted">Prognosen visar läget om det vore val i dag. Uppdaterad {dateSv(nat.referenceDate)}, senaste mätning {dateSv(nat.latestPoll)}.</p>
-      <p class="small">Största parti: {partyName(nat.largestParty)} ({pct(est[nat.largestParty].share)}). {nat.belowThreshold.length ? `Under 4 %-spärren i punktprognosen: ${belowThreshold}.` : "Alla riksdagspartier klarar 4 %-spärren i punktprognosen."}</p>
-    </div>
   </section>
 
-  <h2>Opinionstrender</h2>
-  <TrendChart ts={ts} keys={[...PARTIES]} title="Skattat partistöd sedan augusti 2022" />
+  <h2>Blockens stöd</h2>
+  <p class="small muted">Blocken följer regeringsbildningen {dateSv(BLOCS_SINCE)}: regeringspartierna M, KD, L och C, de rödgröna S, V och MP samt SD utanför regeringen. Kurvorna visar samma partier även bakåt i tiden.</p>
+  <TrendChart ts={ts} keys={blocKeys} colors={blocSeries} shortNames={{ "Rödgröna": "Rödgr.", "Regeringspartierna": "Reg." }} title="Blockens samlade stöd sedan augusti 2022" threshold={50} yMin={10} yMax={55} height={460}
+    notes={[{ date: BLOCS_SINCE, y: 52.5, text: "Ny regering" }]} />
+  <p><a href="/mandat/">Hela mandatfördelningen, intervall och mandatmarginaler →</a></p>
 
-  <h2>Partistöd i dag</h2>
+  <h2>Partiernas stöd</h2>
+  <TrendChart ts={ts} keys={[...PARTIES]} title="Skattat partistöd sedan augusti 2022" height={420} notes={moverNotes} />
   <div class="table-scroll">
     <table>
-      <caption>Andel av alla giltiga röster (övriga partier antas ha samma andel som i valet {BASELINE_YEAR}). Intervall = 90 %. P(spärr) = sannolikhet att klara 4 %-spärren på valdagen.</caption>
-      <thead><tr><th>Parti</th><th class="r">Stöd</th><th class="r">90 % intervall</th><th class="r">Val {BASELINE_YEAR}</th><th class="r">Förändring</th><th class="r">P(spärr)</th><th class="r">Mandat</th></tr></thead>
+      <caption>Andel av alla giltiga röster; övriga partier antas ligga kvar på resultatet från {BASELINE_YEAR}. Förändring i procentenheter. För ett år sedan avser modellens skattning då. Sista kolumnen är sannolikheten att klara fyraprocentsspärren {NEXT_ELECTION_YEAR}.</caption>
+      <thead><tr><th>Parti eller block</th><th class="r">Stöd</th><th class="r">90 % intervall</th><th class="r">Mandat</th><th class="r">På en månad</th><th class="r">På ett år</th><th class="r">Sedan valet</th><th class="r">Val {BASELINE_YEAR}</th><th class="r">Över spärren {NEXT_ELECTION_YEAR}</th></tr></thead>
+      <tbody class="sum">
+        {nat.blocs.filter((b) => b.parties.length > 1).map((b) => {
+          const t = trend[b.name], bb = D.todayBand(b.name);
+          return (
+            <tr>
+              <td>{b.name}</td>
+              <td class="r">{pct(b.share)}</td>
+              <td class="r">{bb ? `${formatNumber(bb.p5 as number)}–${formatNumber(bb.p95 as number)}` : "–"}</td>
+              <td class="r">{b.seats}</td>
+              {[t?.monthAgo, t?.yearAgo, t?.lastElection].map((v) => <td class={`r ${changeClass(diff(b.share, v))}`}>{signed(diff(b.share, v))}</td>)}
+              <td class="r">{pct(t?.lastElection)}</td><td class="r">–</td>
+            </tr>
+          );
+        })}
+      </tbody>
       <tbody>
         {PARTIES.map((p) => {
-          const b = D.todayBand(p);
-          const e = est[p];
+          const b = D.todayBand(p), e = est[p], t = trend[p];
           return (
             <tr>
               <td><span class="swatch" style={`background:${PARTY_COLORS[p]}`}></span><a href={`/parti/${slugify(partyName(p))}/`}>{partyName(p)}</a></td>
               <td class="r">{pct(e.share)}</td>
-              <td class="r small">{b ? `${pct(b.p5)}–${pct(b.p95)}` : "–"}</td>
-              <td class="r">{pct(e.baseline)}</td>
-              <td class={`r ${changeClass(e.change)}`}>{signed(e.change)}</td>
-              <td class="r">{e.pAboveThreshold != null ? displayPct(e.pAboveThreshold) : "–"}</td>
+              <td class="r">{b ? `${formatNumber(b.p5 as number)}–${formatNumber(b.p95 as number)}` : "–"}</td>
               <td class="r">{seatsByParty[p]?.total ?? 0}</td>
+              {[diff(e.share, t?.monthAgo), diff(e.share, t?.yearAgo), e.change].map((v) => <td class={`r ${changeClass(v)}`}>{signed(v)}</td>)}
+              <td class="r">{pct(e.baseline)}</td>
+              <td class="r">{e.pAboveThreshold != null ? displayPct(e.pAboveThreshold) : "–"}</td>
             </tr>
           );
         })}
@@ -92,51 +125,33 @@ const jsonLd = {
     </table>
   </div>
 
-  <h2>Förändring över tid</h2>
-  <div class="table-scroll">
-    <table>
-      <caption>Skattat stöd i dag jämfört med för en månad sedan, ett år sedan och valresultatet {BASELINE_YEAR} (procentenheter). Jämförelser bakåt i tiden före valet {BASELINE_YEAR} avser modellens skattning då, innan den startade om i valresultatet.</caption>
-      <thead><tr><th>Parti / block</th><th class="r">I dag</th><th class="r">Mot en månad</th><th class="r">Mot ett år</th><th class="r">Mot valet</th></tr></thead>
-      <tbody>
-        {nat.trend.map((r) => (
-          <tr>
-            <td>{r.name}</td>
-            <td class="r">{pct(r.now)}</td>
-            <td class={`r ${changeClass(r.monthAgo == null ? null : r.now - r.monthAgo)}`}>{r.monthAgo == null ? "–" : signed(r.now - r.monthAgo)}</td>
-            <td class={`r ${changeClass(r.yearAgo == null ? null : r.now - r.yearAgo)}`}>{r.yearAgo == null ? "–" : signed(r.now - r.yearAgo)}</td>
-            <td class={`r ${changeClass(r.lastElection == null ? null : r.now - r.lastElection)}`}>{r.lastElection == null ? "–" : signed(r.now - r.lastElection)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
+  <section class="split">
+    <div>
+      <h2>Hur sannolikt är det att …</h2>
+      <p class="small muted">Andel av {formatInteger(sim.nSims)} simuleringar av valet {NEXT_ELECTION_YEAR}, {formatInteger(sim.horizonDays)} dagar bort.</p>
+      <p><a href="/sannolikheter/">Alla sannolikheter och koalitioner →</a></p>
+    </div>
+    <div class="prob-list">
+      {probs.questions.slice(0, 6).map((q) => <ProbCard q={q} />)}
+    </div>
+  </section>
 
-  <h2>Blockstöd</h2>
-  <TrendChart ts={ts} keys={blocKeys} colors={blocSeries} title="Blockens samlade stöd" threshold={50} yMin={10} yMax={55} />
-  <p class="small muted">Blocken följer regeringsbildningen {dateSv(BLOCS_SINCE)}: regeringspartierna M, KD, L och C, de rödgröna S, V och MP samt SD utanför regeringen. Kurvorna visar samma partier även bakåt i tiden.</p>
-  <p><a href="/mandat/">Hela mandatfördelningen, intervall och mandatmarginaler →</a></p>
-
-  <h2>Hur sannolikt är det att …</h2>
-  <div class="grid grid-3">
-    {probs.questions.slice(0, 6).map((q) => <ProbCard q={q} />)}
-  </div>
-  <p><a href="/sannolikheter/">Alla sannolikheter och koalitioner →</a> <span class="small muted">({sim.nSims.toLocaleString("sv-SE")} simuleringar fram till valet, {sim.horizonDays} dagar kvar)</span></p>
-
-  <h2>Senaste mätningarna</h2>
-  <div class="table-scroll">
-    <table>
-      <thead><tr><th>Institut</th><th>Fältperiod</th><th class="r">n</th>{PARTIES.map((p) => <th class="r">{p}</th>)}</tr></thead>
-      <tbody>
-        {pollRows.map((r) => (
-          <tr>
-            <td><a href={`/institut/${slugify(r.institute)}/`}>{r.institute}</a></td>
-            <td class="small">{r.fieldFrom && r.fieldTo ? `${r.fieldFrom.slice(5)}–${r.fieldTo.slice(5)}` : r.published}</td>
-            <td class="r small">{r.n ?? "–"}</td>
-            {PARTIES.map((p) => <td class="r">{r.shares[p] == null ? "–" : String(r.shares[p]).replace(".", ",")}</td>)}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
+  <section class="quiet">
+    <h2>Senaste mätningarna</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Institut</th><th>Fältperiod</th><th class="r">Urval</th>{PARTIES.map((p) => <th class="r">{p}</th>)}</tr></thead>
+        <tbody>
+          {pollRows.map((r) => (
+            <tr>
+              <td><a href={`/institut/${slugify(r.institute)}/`}>{r.institute}</a></td>
+              <td class="nowrap">{fieldPeriod(r, nat.referenceDate.slice(0, 4))}</td>
+              <td class="r">{r.n == null ? "–" : formatInteger(r.n)}</td>
+              {PARTIES.map((p) => <td class="r">{r.shares[p] == null ? "–" : formatNumber(r.shares[p] as number)}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
 </Layout>
-

@@ -19,7 +19,7 @@ function textColor(hex: string) {
     <div role="img" aria-label={parts.map((p) => `${partyName(p)} ${seats[p]} mandat`).join(", ")}
       style="display:flex;height:2.2rem;border-radius:4px;overflow:hidden;border:1px solid var(--c-border)">
       {parts.map((p) => (
-        <div title={`${partyName(p)}: ${seats[p]}`} style={`flex:${seats[p]} 0 0;background:${PARTY_COLORS[p]};display:flex;align-items:center;justify-content:center;color:${textColor(PARTY_COLORS[p])};font-weight:700;font-size:0.8rem`}>{seats[p] >= 12 ? `${p} ${seats[p]}` : ""}</div>
+        <div class={seats[p] < 33 ? "slim" : undefined} title={`${partyName(p)}: ${seats[p]}`} style={`flex:${seats[p]} 0 0;background:${PARTY_COLORS[p]};display:flex;align-items:center;justify-content:center;color:${textColor(PARTY_COLORS[p])};font-weight:700;font-size:0.8rem;white-space:nowrap`}>{seats[p] >= 12 ? <span>{p} <span class="n">{seats[p]}</span></span> : ""}</div>
       ))}
     </div>
     <div aria-hidden="true" style={`position:absolute;top:-4px;bottom:-4px;left:${(175 / TOTAL_SEATS) * 100}%;border-left:2px dashed #111`}></div>

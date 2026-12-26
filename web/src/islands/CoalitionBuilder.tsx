@@ -64,7 +64,7 @@ export default function CoalitionBuilder({ initial = ["S", "V", "MP", "C"] }: { 
               {bins.map(([seats, count]) => {
                 const x = 10 + (seats / 349) * 740;
                 const h = (count / maxBin) * 90;
-                return <rect key={seats} x={x} y={100 - h} width={2} height={h} fill={seats >= 175 ? "#1f8f78" : "#aaa"} />;
+                return <rect key={seats} x={x} y={100 - h} width={2} height={h} fill={seats >= 175 ? "#0b5cad" : "#aaa"} />;
               })}
               <line x1={10 + (175 / 349) * 740} x2={10 + (175 / 349) * 740} y1={4} y2={100} stroke="#111" strokeDasharray="4 3" />
               <text x={14 + (175 / 349) * 740} y={14} fontSize="11">175</text>

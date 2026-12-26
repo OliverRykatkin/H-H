@@ -79,6 +79,15 @@ export const paths = main.paths;
 export const readBytes = main.readBytes;
 export const readJSON = main.readJSON;
 
+/** Tidpunkt för senaste körningen (status.json bredvid manifestet); utan den används releasens datum. */
+export function computedAt(dir: string, m: Manifest): string {
+  try {
+    const s = JSON.parse(fs.readFileSync(path.join(dir, "status.json"), "utf-8")) as { release?: string; runAt?: string };
+    if (s.release === m.release && s.runAt) return s.runAt;
+  } catch { /* status.json är valfri */ }
+  return m.generatedAt;
+}
+
 /** Datafilens publika URL (för nedladdningslänkar och klienten). */
 export function dataUrl(): string {
   return (process.env.PUBLIC_DATA_URL || "/_data").replace(/\/$/, "");

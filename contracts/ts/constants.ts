@@ -2,10 +2,10 @@
 export const PARTIES = ["M", "L", "C", "KD", "S", "V", "MP", "SD"] as const;
 export type Party = (typeof PARTIES)[number];
 export const PARTY_NAMES: Record<string, string> = {"M": "Moderaterna", "L": "Liberalerna", "C": "Centerpartiet", "KD": "Kristdemokraterna", "S": "Socialdemokraterna", "V": "Vänsterpartiet", "MP": "Miljöpartiet", "SD": "Sverigedemokraterna", "O": "Övriga"};
-export const PARTY_COLORS: Record<string, string> = {"M": "#52BDEC", "L": "#006AB3", "C": "#009933", "KD": "#000077", "S": "#E8112D", "V": "#AF0000", "MP": "#83CF39", "SD": "#DDDD00", "O": "#AAAAAA"};
+export const PARTY_COLORS: Record<string, string> = {"M": "#52BDEC", "L": "#006AB3", "C": "#00856A", "KD": "#000077", "S": "#E8112D", "V": "#900427", "MP": "#58B83A", "SD": "#EBCB00", "O": "#AAAAAA"};
 export const BLOC_PARTIES: Record<string, Party[]> = {"Rödgröna": ["S", "V", "MP"], "Regeringspartierna": ["M", "KD", "L", "C"], "SD": ["SD"]};
 /** Blockfärger, i visningsordning vänster → höger (samma som BLOC_PARTIES). */
-export const BLOC_COLORS: Record<string, string> = {"Rödgröna": "#c2405f", "Regeringspartierna": "#1f8f78", "SD": "#857200"};
+export const BLOC_COLORS: Record<string, string> = {"Rödgröna": "#a13691", "Regeringspartierna": "#313349", "SD": "#5f4011"};
 export const BLOCS_SINCE = "2026-11-30";
 export const NO_MAJORITY = "Inget block";
 export const BLOC_PARTIES_TIDO: Record<string, Party[]> = {"Vänsterblocket": ["S", "V", "MP", "C"], "Högerblocket": ["M", "L", "KD", "SD"]};

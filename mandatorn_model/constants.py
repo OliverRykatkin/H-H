@@ -74,15 +74,16 @@ PARTY_NAMES = {
 }
 
 
+# Valda så att inga två partier förväxlas vid protanopi/deuteranopi (OKLab-avstånd ≥ 9, DECISIONS D26).
 PARTY_COLORS = {
     "M": "#52BDEC",
     "L": "#006AB3",
-    "C": "#009933",
+    "C": "#00856A",
     "KD": "#000077",
     "S": "#E8112D",
-    "V": "#AF0000",
-    "MP": "#83CF39",
-    "SD": "#DDDD00",
+    "V": "#900427",
+    "MP": "#58B83A",
+    "SD": "#EBCB00",
     "O": "#AAAAAA",
 }
 
@@ -96,10 +97,11 @@ BLOC_PARTIES = {
     "Regeringspartierna": ["M", "KD", "L", "C"],
     "SD": ["SD"],
 }
+# Blockfärgerna återanvänds inte av något parti och klarar WCAG AA som text (D26).
 BLOC_COLORS = {
-    "Rödgröna": "#c2405f",
-    "Regeringspartierna": "#1f8f78",
-    "SD": "#857200",
+    "Rödgröna": "#a13691",
+    "Regeringspartierna": "#313349",
+    "SD": "#5f4011",
 }
 BLOCS_SINCE = "2026-11-30"
 # Nyckel för "inget block får egen majoritet" — med tre block betyder det att SD är vågmästare.

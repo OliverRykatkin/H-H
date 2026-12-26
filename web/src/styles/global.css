@@ -4,6 +4,7 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
+  overflow-wrap: break-word;
   font-family: var(--font-sans);
   font-size: var(--fs-base);
   line-height: 1.55;
@@ -16,8 +17,8 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 }
 h1, h2, h3 { line-height: 1.15; margin: var(--space-6) 0 var(--space-3); text-wrap: balance; }
 h1 { font-size: var(--fs-xxl); margin-top: var(--space-6); letter-spacing: -0.025em; line-height: 1.05; }
-/* Rubriknivå 2 inleder ett avsnitt: bläckstreck överst, samma mönster på alla sidor. */
-h2 { font-size: var(--fs-xl); letter-spacing: -0.015em; margin-top: var(--space-12); padding-top: var(--space-3); border-top: 2px solid var(--c-text); }
+/* Avsnitt skiljs åt av luft, inte streck; linjerna hör till tabellerna. */
+h2 { font-size: var(--fs-xl); letter-spacing: -0.015em; margin-top: calc(var(--space-12) * 1.25); }
 h3 { font-size: var(--fs-lg); letter-spacing: -0.01em; }
 p { margin: 0 0 var(--space-3); }
 /* Löptext och ingresser i serif; tabeller, tal, diagram och gränssnitt är DM Sans. */
@@ -26,6 +27,7 @@ main > p.small, main > p.muted.small, main > p.banner { font-family: var(--font-
 .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--space-4); }
 .muted { color: var(--c-muted); }
 .small { font-size: var(--fs-sm); }
+code { overflow-wrap: anywhere; }
 .num { font-variant-numeric: tabular-nums; }
 .lede { font-size: 1.25rem; line-height: 1.55; max-width: 40rem; }
 .skip { position: absolute; left: -999px; }
@@ -49,9 +51,17 @@ td a { color: var(--c-text); text-decoration-color: var(--c-border); text-decora
 td a:hover { color: var(--c-accent); text-decoration-color: currentColor; }
 tbody tr:hover { background: var(--c-surface); }
 td.r, th.r { text-align: right; }
-td.r { white-space: nowrap; }
-@media (max-width: 47.99rem) { td:has(> .swatch), th:has(> .swatch) { white-space: nowrap; } }
+td.r, .nowrap { white-space: nowrap; }
+td:has(> .swatch), th:has(> .swatch) { white-space: nowrap; }
+/* Breda tabeller rullar i sidled med första kolumnen kvar. */
 .table-scroll { overflow-x: auto; }
+.table-scroll:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 2px; }
+@media (max-width: 47.99rem) {
+  .table-scroll th, .table-scroll td { padding-inline: var(--space-2); }
+  .table-scroll tr > :first-child { position: sticky; left: 0; z-index: 1; background: var(--c-bg); padding-left: 0; }
+  .table-scroll tbody tr:hover > :first-child { background: var(--c-surface); }
+  .table-scroll caption > span, .table-scroll caption { max-width: calc(100vw - 2 * var(--space-4)); }
+}
 caption { text-align: left; font-size: var(--fs-sm); color: var(--c-muted); padding-bottom: var(--space-2); }
 
 /* Partimärket är en prick — samma enhet som ett mandat i hemicykeln. */
@@ -63,37 +73,39 @@ caption { text-align: left; font-size: var(--fs-sm); color: var(--c-muted); padd
 .banner.warn { background: var(--c-warning-bg); color: var(--c-warning-text); }
 .banner.error { background: var(--c-error-bg); color: var(--c-error-text); }
 
-/* Sidhuvud: valsedelsband överst (riksdag gul, region blå, kommun grå, EU blå) + två menynivåer. */
-.site-header { background: var(--c-bg); border-top: 6px solid var(--c-ballot-rd); border-bottom: 1px solid var(--c-border); }
-.site-header[data-val="rf"] { border-top-color: var(--c-ballot-rf); }
-.site-header[data-val="kf"] { border-top-color: var(--c-ballot-kf); }
-.site-header[data-val="eu"] { border-top-color: var(--c-ballot-eu); }
-.site-header .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-6); padding-top: var(--space-3); padding-bottom: var(--space-3); }
-.brand { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.4rem; letter-spacing: -0.03em; color: var(--c-text); text-decoration: none; }
-.brand::before { content: ""; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--c-bloc-left); box-shadow: 0.95rem 0 0 var(--c-bloc-right); margin-right: 0.95rem; }
-.nav { display: flex; flex: 1; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); font-size: 0.95rem; }
-.nav a { color: var(--c-text); text-decoration: none; padding: var(--space-1) 0; border-bottom: 2px solid transparent; }
+/* Sidhuvud: ordmärke, fyra huvudval och resten till höger (under "Mer" på små skärmar). */
+.site-header { border-bottom: 1px solid var(--c-border); }
+.site-header .wrap { display: flex; align-items: baseline; gap: var(--space-6); padding-top: var(--space-3); padding-bottom: var(--space-3); }
+.brand { font-weight: 700; font-size: 1.4rem; letter-spacing: -0.03em; color: var(--c-text); text-decoration: none; }
+.nav { display: flex; flex: 1; align-items: baseline; justify-content: space-between; gap: var(--space-6); font-size: 0.95rem; }
+.nav-main, .nav-more { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+.nav-more { font-size: var(--fs-sm); gap: var(--space-1) var(--space-3); justify-content: flex-end; }
+.nav a { color: var(--c-text); text-decoration: none; padding: var(--space-1) 0; border-bottom: 2px solid transparent; white-space: nowrap; }
 .nav a:hover { border-bottom-color: var(--c-border); }
 .nav a[aria-current="page"] { font-weight: 700; border-bottom-color: var(--c-text); }
-/* Andra nivån: mindre och dämpad, längst till höger. */
-.nav .nav-more { margin-left: auto; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-size: var(--fs-sm); }
-.nav .nav-more a { color: var(--c-muted); }
-.nav .nav-more a[aria-current="page"] { color: var(--c-text); }
-/* Mobil: varje nivå är en rad som scrollar i sidled — sidhuvudets höjd beror då inte på typsnittet (ingen CLS). */
-@media (max-width: 47.99rem) {
-  .site-header .wrap { flex-wrap: nowrap; flex-direction: column; align-items: stretch; gap: var(--space-1); }
-  .nav { flex: none; flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 0; }
-  .nav .nav-main { display: flex; gap: var(--space-4); overflow-x: auto; white-space: nowrap; scrollbar-width: none; padding-bottom: 2px; }
-  .nav a { flex: none; white-space: nowrap; }
-  .nav .nav-more { margin-left: 0; flex-wrap: nowrap; gap: var(--space-4); padding-bottom: 2px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
-  .nav::-webkit-scrollbar, .nav .nav-main::-webkit-scrollbar, .nav .nav-more::-webkit-scrollbar { display: none; }
+.nav-more a { color: var(--c-muted); }
+.nav-more a[aria-current="page"] { color: var(--c-text); }
+.nav-toggle { display: none; }
+@media (max-width: 63.99rem) {
+  .site-header .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0; padding-bottom: var(--space-1); }
+  .nav { display: contents; }
+  .nav-main { grid-column: 1 / -1; grid-row: 2; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; font-size: 0.95rem; }
+  .nav-main::-webkit-scrollbar { display: none; }
+  .nav-main a { padding: var(--space-2) 0; }
+  .nav-more { grid-column: 1 / -1; grid-row: 3; justify-content: flex-start; padding-bottom: var(--space-2); font-size: 0.95rem; }
+  .nav-more a { padding: var(--space-1) 0; }
 }
-.nav .nav-main { display: contents; }
-@media (max-width: 47.99rem) { .nav .nav-main { display: flex; } }
+/* Utan JavaScript visas alla länkar direkt. */
+@media (max-width: 63.99rem) and (scripting: enabled) {
+  .nav-toggle { display: block; grid-column: 2; grid-row: 1; font: inherit; font-size: 0.95rem; color: var(--c-text); background: none; border: 1px solid var(--c-border); border-radius: var(--radius); padding: var(--space-1) var(--space-3); cursor: pointer; }
+  .nav-toggle[aria-expanded="true"] { border-color: var(--c-text); }
+  .nav-toggle[aria-expanded="false"] + .nav-more { display: none; }
+}
+@media (max-width: 26rem) { .nav-main { gap: var(--space-3); font-size: 0.9rem; } }
 .site-footer { background: var(--c-surface); border-top: 1px solid var(--c-border); margin-top: var(--space-12); padding: var(--space-6) 0; font-size: var(--fs-sm); color: var(--c-muted); }
 
 .prob-card { display: grid; gap: var(--space-2); }
-.prob-card .q { font-weight: 600; }
+.prob-card .q { line-height: 1.4; }
 .prob-bar { height: 0.6rem; background: var(--c-grid); border-radius: 999px; overflow: hidden; }
 .prob-bar > span { display: block; height: 100%; background: var(--c-accent); }
 .prob-card .p { font-size: var(--fs-lg); font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -105,19 +117,71 @@ svg text { font-family: var(--font-sans); }
 .chart-tip { position: absolute; top: 0.5rem; z-index: 2; pointer-events: none; background: var(--c-bg); border: 1px solid var(--c-border); border-radius: var(--radius); box-shadow: 0 2px 8px rgb(0 0 0 / 0.12); padding: 0.4rem 0.6rem; font-size: 0.8125rem; line-height: 1.45; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .chart-tip strong { display: block; margin-bottom: 0.15rem; }
 
-/* Startsidans hero (hemicykel + text) */
-.hero { display: grid; gap: var(--space-2) var(--space-8); grid-template-areas: "title" "figure" "text"; }
-.hero-title { grid-area: title; margin: var(--space-4) 0 0; }
-.hero-figure { grid-area: figure; min-width: 0; }
-.hero-text { grid-area: text; min-width: 0; }
-.hero-text .lede { font-size: 1.125rem; }
-.hero-legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--space-4); margin-top: var(--space-3); }
-.bloc-head { margin: 0 0 var(--space-1); font-size: var(--fs-lg); line-height: 1.3; }
-.bloc-head strong { display: block; }
-.bloc-head .num { white-space: nowrap; }
-.bloc-parties { list-style: none; margin: 0 0 var(--space-1); padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-weight: 600; }
-.bloc-parties .num { font-weight: 400; }
-.bloc .small { margin: 0; }
-@media (min-width: 52rem) {
-  .hero { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "title figure" "text figure"; grid-template-rows: auto 1fr; align-items: start; }
+figure { margin: var(--space-4) 0; }
+figcaption { margin-top: var(--space-2); }
+main > p:first-child { margin-top: var(--space-4); }
+@media (max-width: 47.99rem) { .slim .n { display: none; } }
+/* Linjediagram: ytan sträcks, texten är HTML i fast storlek (lib/chart.ts). */
+.plot { position: relative; margin: 0 var(--gr, 8rem) 0 1.75rem; }
+.plot .chart { height: 100%; overflow: visible; }
+.plot .chart * { vector-effect: non-scaling-stroke; }
+.plot-text { position: absolute; inset: 0; pointer-events: none; font-size: 0.8125rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.plot-text > span { position: absolute; white-space: nowrap; }
+.plot-text .yt { right: 100%; margin-right: 0.5rem; transform: translateY(-50%); color: var(--c-muted); }
+.plot-text .xt { bottom: 0; transform: translateX(-50%); color: var(--c-muted); }
+.plot-text .note { padding: 0.1rem 0.3rem; margin: 0 0.25rem; background: var(--c-bg); }
+.plot-text .note.left { transform: translateX(calc(-100% - 0.5rem)); }
+.plot-text .end { left: 100%; margin-left: 0.4rem; transform: translateY(-50%); }
+.plot-text .end::before { content: ""; display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--c); margin-right: 0.3rem; }
+.plot-text .abbr { display: none; }
+.plot-text .final { left: 100%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; transform: rotate(45deg); background: var(--c); border: 1px solid var(--c-text); }
+.plot.intervals { margin: 0 3.5rem 0 10rem; }
+.plot-text .name { color: var(--c-text); }
+.plot-text .range { transform: translateY(-50%); margin-left: 0.6rem; color: var(--c-muted); }
+@media (max-width: 47.99rem) {
+  .plot.intervals { margin-left: 2.25rem; }
+  .plot:not(.intervals) { margin-right: var(--gr-s, 4.4rem); margin-left: 1.4rem; }
+  .plot-text { font-size: 0.75rem; }
+  .plot-text .full { display: none; }
+  .plot-text .abbr { display: inline; }
+  .plot-text .xt.alt { display: none; }
 }
+/* Tätare diagram (intervall, histogram) behåller läsbar text genom att rulla i sidled. */
+@media (max-width: 47.99rem) { .table-scroll > .chart { min-width: 34rem; } }
+
+/* Startsidan: hemicykeln och blockdiagrammet bär sidan; tabellerna är underordnade. */
+.hero { display: grid; gap: var(--space-4) var(--space-8); }
+.hero-title { margin: var(--space-6) 0 0; }
+.hero-method { margin: var(--space-3) 0 0; max-width: 46rem; color: var(--c-muted); }
+.hero-text { min-width: 0; }
+.hero-text h2 { font-size: var(--fs-lg); margin: 0 0 var(--space-2); }
+.hero-text h2 .date { font-weight: 400; font-size: var(--fs-sm); color: var(--c-muted); letter-spacing: 0; white-space: nowrap; }
+.hero-text .lede { font-size: 1.125rem; margin-bottom: var(--space-6); }
+.hero-figure { min-width: 0; }
+.hero-legend { display: grid; gap: var(--space-3); margin-top: var(--space-4); }
+.bloc { min-width: 0; }
+.bloc p { margin: 0; }
+.bloc-head { display: flex; justify-content: space-between; gap: var(--space-2); font-size: var(--fs-lg); line-height: 1.3; }
+.bloc-head strong { min-width: 0; overflow-wrap: anywhere; }
+.bloc-head .num { white-space: nowrap; }
+.bloc-parties { list-style: none; margin: var(--space-1) 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-weight: 600; }
+.bloc-parties .num { font-weight: 400; }
+@media (min-width: 40rem) {
+  .hero-legend { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+  .bloc-head { display: block; font-size: 1.125rem; }
+  .bloc-head strong { display: block; }
+}
+@media (min-width: 60rem) {
+  .hero { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); }
+  .hero-top { grid-column: 1 / -1; }
+  .hero-text { padding-top: var(--space-6); }
+}
+/* Rubrik och förklaring i vänsterspalt, innehållet till höger. */
+.split { display: grid; gap: var(--space-4) var(--space-8); margin-top: calc(var(--space-12) * 1.25); }
+.split h2 { margin-top: 0; }
+.split .prob-list { display: grid; gap: var(--space-4) var(--space-6); }
+@media (min-width: 48rem) { .split .prob-list { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 60rem) { .split { grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); } }
+tbody.sum td { border-bottom-color: var(--c-border); font-weight: 600; }
+tbody.sum tr:last-child td { border-bottom-color: var(--c-text); }
+.quiet h2 { font-size: var(--fs-lg); }

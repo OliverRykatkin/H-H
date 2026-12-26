@@ -2,6 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import { VERBAL_SCALE, BASELINE_YEAR, NEXT_ELECTION_YEAR } from "@contracts/constants";
 import { simulation } from "../../lib/data";
+import { formatInteger } from "../../lib/text/grammar";
 
 const sim = simulation();
 const steps = VERBAL_SCALE.steps as { below?: number; atMost?: number; label: string }[];
@@ -24,7 +25,7 @@ const description = "Så fungerar Mandatorn: aggregering av opinionsmätningar m
   <p>Efter ett val startar filtret om i valresultatet. Valresultatet {BASELINE_YEAR} läggs in som en mätning utan osäkerhet, och bara mätningar publicerade efter valdagen påverkar skattningen. Vallokalsundersökningar från valdagen räknas bort.</p>
 
   <h2>2. Osäkerhet och simuleringar</h2>
-  <p>Prognosen visar läget <em>om det vore val i dag</em>. Sannolikheterna avser däremot valdagen {NEXT_ELECTION_YEAR}: varje parti får en normalfördelad osäkerhet som består av spridningen mellan mätningarna, en strukturell osäkerhet på 1,0 procentenhet och en horisontterm som växer med tiden kvar till valet (ungefär 2 procentenheter för ett parti på 12 % fyra år ut). Modellen drar {sim.nSims.toLocaleString("sv-SE")} möjliga utfall och räknar fram mandaten i vart och ett.</p>
+  <p>Prognosen visar läget <em>om det vore val i dag</em>. Sannolikheterna avser däremot valdagen {NEXT_ELECTION_YEAR}: varje parti får en normalfördelad osäkerhet som består av spridningen mellan mätningarna, en strukturell osäkerhet på 1,0 procentenhet och en horisontterm som växer med tiden kvar till valet (ungefär 2 procentenheter för ett parti på 12 % fyra år ut). Modellen drar {formatInteger(sim.nSims)} möjliga utfall och räknar fram mandaten i vart och ett.</p>
   <p>Sannolikheter visas aldrig som 0 eller 100 %, eftersom simuleringar inte kan utesluta något helt; i stället "&lt;1 %" och "&gt;99 %". Ord som "troligt" följer en fast skala:</p>
   <div class="table-scroll">
     <table>

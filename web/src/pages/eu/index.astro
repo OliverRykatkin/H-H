@@ -6,7 +6,7 @@ import { PARTY_COLORS } from "@contracts/constants";
 import { euNational, euSimulation } from "../../lib/eu";
 import { partyName, signedInt, signed, dateSv, changeClass, pct } from "../../lib/format";
 import { displayPct } from "../../lib/text/scale";
-import { seats as seatsWord } from "../../lib/text/grammar";
+import { formatInteger, seats as seatsWord } from "../../lib/text/grammar";
 
 const nat = euNational();
 const sim = euSimulation();
@@ -26,7 +26,7 @@ const description = `Mandatprognos för EU-valet ${year}: ${parties.map((p) => `
     {nat.method.caveat} <a href="/eu/metod/">Så räknar vi</a>.
     {nat.electionDateProvisional && ` Valdagen är inte fastställd; ${dateSv(nat.electionDate)} är ett antagande.`}
   </p>
-  <p class="small muted">Punktprognos för {dateSv(nat.referenceDate)}. Intervallen gäller valdagen ({nat.daysLeft} dagar kvar). Spärr: {Math.round(nat.threshold * 100)} procent i hela landet.</p>
+  <p class="small muted">Punktprognos för {dateSv(nat.referenceDate)}. Intervallen gäller valdagen ({formatInteger(nat.daysLeft)} dagar kvar). Spärr: {Math.round(nat.threshold * 100)} procent i hela landet.</p>
 
   <EuSeatBar seats={nat.seats} total={nat.seatsTotal} caption="Om det vore val i dag. Streckad linje = hälften av mandaten." />
 

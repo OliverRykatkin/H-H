@@ -9,7 +9,7 @@ import {
 import { clock, daysBetween, electionCountdown, electionTiming, sinceBaselineElection, stockholmDay } from "@/lib/text/time";
 import { displayPct, probabilityPhrase, probabilityValue, verbal } from "@/lib/text/scale";
 import {
-  areaIngress, constituencyIngress, instituteIngress, nationalIngress, partyIngress, valnattIngress,
+  areaIngress, constituencyIngress, instituteIngress, nationalElectionIngress, nationalTodayIngress, partyIngress, valnattIngress,
 } from "@/lib/text/ingress";
 
 const NBSP = " ";
@@ -166,13 +166,14 @@ describe("ingresser ur riktiga releasen (2026-10-01)", () => {
   const nat = fx<National>("national.json");
   const sim = fx<Simulation>("simulation.json");
 
-  test("nationellt", () => {
-    expect(nationalIngress(nat, sim, GEN)).toBe(
-      "Just nu är det fördel för Vänsterblocket. Om det vore val i dag skulle Vänsterblocket få 176 av 349 mandat " +
-        "och därmed egen majoritet. I valet 2030 får Vänsterblocket egen majoritet med 58 procents sannolikhet (jämnt). " +
-        "Största parti är Socialdemokraterna med 28,6 procent. De har ökat med 0,6 procentenheter sedan valet 2026. " +
-        "Liberalerna, Kristdemokraterna och Miljöpartiet är inte säkra på att klara spärren i valet 2030 " +
-        `(64, 86 respektive 86 procents sannolikhet). Det är 1${NBSP}438 dagar kvar till valet 2030.`,
+  test("nationellt: i dag och valet 2030 i var sitt block", () => {
+    expect(nationalTodayIngress(nat)).toBe(
+      "176 av 349 mandat går till Vänsterblocket, ett fler än egen majoritet kräver. " +
+        "28,6 procent gör Socialdemokraterna till största parti, 0,6 procentenheter mer än i valet 2026. " +
+        "Alla riksdagspartier klarar fyraprocentsspärren, med minst marginal för Liberalerna (4,7 procent).",
+    );
+    expect(nationalElectionIngress(nat, sim, GEN)).toBe(
+      `I 58 procent av simuleringarna får Vänsterblocket egen majoritet. Högerblocket får det i 42 procent och inget block i mindre än 1 procent. Det är 1${NBSP}438 dagar kvar till valet 2030.`,
     );
   });
 
@@ -241,74 +242,63 @@ describe("ingresser i syntetiska lägen", () => {
   const nat = fx<National>("national.json");
   const sim = fx<Simulation>("simulation.json");
 
-  test("jämnt läge, ingen egen majoritet i dag och risk för inget block", () => {
-    const n = clone(nat);
-    const s = clone(sim);
-    n.blocs[0].pMajority = 0.45;
-    n.blocs[1].pMajority = 0.43;
-    n.blocs[0].seats = 174;
-    n.blocs[1].seats = 175;
-    s.blocs["Inget block"] = { pMajority: 0.12 };
-    const t = nationalIngress(n, s, GEN);
-    expect(t).toMatch(/^Just nu är det jämnt mellan blocken\. /);
-    expect(t).toContain("Om det vore val i dag skulle Vänsterblocket få 175 av 349 mandat och därmed egen majoritet.");
-    expect(t).toContain("I valet 2030 får Högerblocket egen majoritet med 45 procents sannolikhet (jämnt).");
-    expect(t).toContain("Med 12 procents sannolikhet får inget av blocken egen majoritet.");
-    n.blocs[0].seats = 172;
-    n.blocs[1].seats = 174;
-    expect(nationalIngress(n, s, GEN)).toContain(
-      "skulle Vänsterblocket bli störst med 174 av 349 mandat, men utan egen majoritet.",
-    );
-  });
-
-  test("tre block: rödgröna, regeringspartierna och SD som vågmästare", () => {
-    const n = clone(nat);
-    const s = clone(sim);
+  const three = () => {
+    const n = clone(nat), s = clone(sim);
     n.blocs = [
-      { name: "Rödgröna", parties: ["S", "V", "MP"], seats: 151, share: 41.2, pMajority: 0.2 },
-      { name: "Regeringspartierna", parties: ["M", "KD", "L", "C"], seats: 136, share: 37.5, pMajority: 0.01 },
-      { name: "SD", parties: ["SD"], seats: 62, share: 17.3, pMajority: 0 },
+      { name: "Rödgröna", parties: ["S", "V", "MP"], seats: 163, share: 42.8, pMajority: 0.13 },
+      { name: "Regeringspartierna", parties: ["M", "KD", "L", "C"], seats: 116, share: 37.4, pMajority: 0.001 },
+      { name: "SD", parties: ["SD"], seats: 70, share: 18.2, pMajority: 0 },
     ];
-    s.blocs = { "Rödgröna": { pMajority: 0.2 }, "Regeringspartierna": { pMajority: 0.01 }, "SD": { pMajority: 0 } };
-    s.blocs["Inget block"] = { pMajority: 0.15 };
-    let t = nationalIngress(n, s, GEN);
-    expect(t).toMatch(/^Just nu är det fördel för de rödgröna\. /);
-    expect(t).toContain("Med 15 procents sannolikhet får inget av blocken egen majoritet, och då blir Sverigedemokraterna vågmästare.");
-    s.blocs["Inget block"] = { pMajority: 0.79 };
-    t = nationalIngress(n, s, GEN);
-    expect(t).toMatch(/^Med 79 procents sannolikhet får inget av blocken egen majoritet, och då blir Sverigedemokraterna vågmästare\. Om det vore val/);
-    expect(t).toContain("Om det vore val i dag skulle de rödgröna bli störst med 151 av 349 mandat, men utan egen majoritet.");
-    expect(t).toContain("I valet 2030 får de rödgröna egen majoritet med 20 procents sannolikhet");
+    s.blocs = { "Inget block": { pMajority: 0.869 } };
+    return { n, s };
+  };
+
+  test("tre block: siffran först, SD tävlar inte om majoriteten", () => {
+    const { n, s } = three();
+    expect(nationalTodayIngress(n)).toMatch(/^163 av 349 mandat går till de rödgröna, tolv färre än egen majoritet kräver\. /);
+    expect(nationalElectionIngress(n, s, GEN)).toMatch(
+      /^I 87 procent av simuleringarna får inget block egen majoritet\. De rödgröna får det i 13 procent och regeringspartierna i mindre än 1 procent\. /,
+    );
+    n.blocs[0].seats = 175;
+    expect(nationalTodayIngress(n)).toContain("175 av 349 mandat går till de rödgröna, precis så många som krävs för egen majoritet.");
   });
 
-  test("partier under spärren: ett, flera och inga osäkra", () => {
+  test("högst tre meningar per block, och dagsläget nämner aldrig nästa val", () => {
+    const { n, s } = three();
+    for (const below of [[], ["L"], ["L", "C"]] as National["belowThreshold"][]) {
+      n.belowThreshold = below;
+      const today = nationalTodayIngress(n), election = nationalElectionIngress(n, s, GEN);
+      expect(today.match(/\.(\s|$)/g)).toHaveLength(3);
+      expect(election.match(/\.(\s|$)/g)).toHaveLength(3);
+      expect(today).not.toContain("2030");
+      expect(election).not.toMatch(/i dag/i);
+    }
+  });
+
+  test("partier under spärren: ett, flera, inga", () => {
     const n = clone(nat);
-    n.belowThreshold = ["L"];
-    expect(nationalIngress(n, sim, GEN)).toContain("Liberalerna ligger under riksdagsspärren på 4 procent.");
     n.belowThreshold = ["L", "KD"];
-    expect(nationalIngress(n, sim, GEN)).toContain(
-      "Liberalerna och Kristdemokraterna ligger under riksdagsspärren på 4 procent.",
+    for (const p of ["L", "KD"]) { n.seats[p] = 0; n.estimates.find((e) => e.party === p)!.share = 3.2; }
+    expect(nationalTodayIngress(n)).toContain(
+      "Liberalerna (3,2 procent) och Kristdemokraterna (3,2 procent) hamnar under fyraprocentsspärren och blir utan mandat.",
     );
-    n.belowThreshold = [];
-    for (const e of n.estimates) e.pAboveThreshold = e.party === "MP" ? 0.7 : 1;
-    expect(nationalIngress(n, sim, GEN)).toContain("Miljöpartiet klarar spärren i valet 2030 med 70 procents sannolikhet.");
-    for (const e of n.estimates) e.pAboveThreshold = 1;
-    expect(nationalIngress(n, sim, GEN)).toContain("Samtliga riksdagspartier ligger över spärren.");
+    n.belowThreshold = ["L"];
+    n.seats.L = 2; // tolvprocentsregeln i en valkrets
+    expect(nationalTodayIngress(n)).toMatch(/Liberalerna \(3,2 procent\) hamnar under fyraprocentsspärren\.$/);
   });
 
-  test("största parti i singular och minskning", () => {
+  test("största partiet: tapp och oförändrat", () => {
     const n = clone(nat);
-    n.largestParty = "C";
-    const c = n.estimates.find((e) => e.party === "C");
-    if (c) c.change = -1.25;
-    expect(nationalIngress(n, sim, GEN)).toContain(
-      "Största parti är Centerpartiet med 7,1 procent. Det har minskat med 1,3 procentenheter sedan valet 2026.",
-    );
+    const e = n.estimates.find((x) => x.party === n.largestParty)!;
+    e.change = -1.25;
+    expect(nationalTodayIngress(n)).toContain("till största parti, trots ett tapp på 1,3 procentenheter sedan valet 2026.");
+    e.change = 0.01;
+    expect(nationalTodayIngress(n)).toContain("till största parti, lika mycket som i valet 2026.");
   });
 
   test("valdagen och efter valet 2030", () => {
-    expect(nationalIngress(nat, sim, "2030-09-09T00:00:00")).toMatch(/Valet 2030 hölls i går\.$/);
-    expect(nationalIngress(nat, sim, "2030-09-08T00:00:00")).toMatch(/I dag är det valdag\.$/);
+    expect(nationalElectionIngress(nat, sim, "2030-09-09T00:00:00")).toMatch(/Valet 2030 hölls i går\.$/);
+    expect(nationalElectionIngress(nat, sim, "2030-09-08T00:00:00")).toMatch(/I dag är det valdag\.$/);
   });
 
   test("parti utanför riksdagen", () => {

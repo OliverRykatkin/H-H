@@ -2,6 +2,7 @@
 /** Gemensam kropp för kommun- och regionsidor: prognoser med intervall och fullmäktigemandat. */
 import type { Area, AreaSeats, AreaShares } from "@contracts/contracts";
 import { BASELINE_YEAR } from "@contracts/constants";
+import { formatNumber } from "../lib/text/grammar";
 import GeoShareTable from "./GeoShareTable.astro";
 import GeoSeatTable from "./GeoSeatTable.astro";
 
@@ -18,7 +19,7 @@ const body = isKommun ? "kommunfullmäktige" : "regionfullmäktige";
 {seats && (
   <>
     <h2>Mandat i {body}</h2>
-    <GeoSeatTable caption={`Mandatuppskattning för ${body} (${seats.totalSeats} mandat, spärr ${String(seats.threshold).replace(".", ",")} %${seats.nAdjustment ? `, ${seats.nAdjustment} utjämningsmandat` : ""}) jämfört med valet ${BASELINE_YEAR}.`}
+    <GeoSeatTable caption={`Mandatuppskattning för ${body} (${seats.totalSeats} mandat, spärr ${formatNumber(seats.threshold, Number.isInteger(seats.threshold) ? 0 : 1)} %${seats.nAdjustment ? `, ${seats.nAdjustment} utjämningsmandat` : ""}) jämfört med valet ${BASELINE_YEAR}.`}
       now={seats.now} baseline={seats.baseline} names={seats.names} total={seats.totalSeats} />
     {seats.stage.includes("preliminar") && (
       <p class="small muted">Mandatfördelningen {BASELINE_YEAR} är Valmyndighetens preliminära; den slutliga är inte fastställd ännu.</p>
