@@ -70,7 +70,7 @@ export default function ValnattLive({ initial }: Props) {
       <p>{liveSummary(nc)}</p>
       <div className="grid grid-4">
         <div className="metric"><div className="label">Räknade distrikt</div><div className="value">{formatInteger(nc.nCounted)}</div><div className="sub">av {formatInteger(nc.nTotal)}</div></div>
-        <div className="metric"><div className="label">Andel av rösterna</div><div className="value">{formatInteger(Math.round(nc.voteShareCounted * 100))} %</div><div className="sub">jämfört med förra valet</div></div>
+        <div className="metric"><div className="label">Andel av rösterna</div><div className="value">{formatInteger(Math.round(nc.voteShareCounted * 100))} %</div><div className="sub">av beräknat antal</div></div>
         <div className="metric"><div className="label">Uppdaterat</div><div className="value">{t ?? "–"}</div><div className="sub">Valmyndighetens räkning</div></div>
         {sortBlocs(nc.blocs, (b) => b.name).map((b) => (
           <div className="metric" key={b.name}><div className="label">{b.name}</div><div className="value">{formatInteger(b.seats)} mandat</div><div className="sub">{formatNumber(b.share, 1)} % av rösterna</div></div>

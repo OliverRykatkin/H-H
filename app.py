@@ -1297,9 +1297,8 @@ def _render_valnatt_replay() -> dict | None:
         "Distrikten läggs till i den ordning de faktiskt rapporterades in till "
         "Valmyndigheten. Felet mäts mot det slutliga resultatet, som även innehåller "
         "röster som räknades först dagarna efter valet — därför planar båda kurvorna "
-        "ut en bit över noll. Sent på natten blir råräkningen något bättre än nowcasten, "
-        "eftersom var femte distrikt inte kan jämföras med 2022 och då inte ingår i "
-        "deltaberäkningen."
+        "ut en bit över noll. Räknade distrikt ingår som de är, "
+        "och bara de oräknade skattas."
     )
     return stt["nowcast"]
 

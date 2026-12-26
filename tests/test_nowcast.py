@@ -8,8 +8,10 @@ import pandas as pd
 import pytest
 
 from mandatorn_model.nowcast import (
+    PARTIES,
     compute_nowcast,
     modified_sainte_lague,
+    nowcast_all_districts,
     project_mandates,
     simulate_election_night,
 )
@@ -175,3 +177,58 @@ def test_project_mandates_applies_threshold():
     assert mandates["MP"] == 0
     assert sum(mandates.values()) == 349
     assert mandates["S"] > mandates["M"]
+
+
+# ── nowcast_all_districts (D27) ─────────────────────────────────────────────
+
+def _d(rows):
+    return pd.DataFrame(rows, columns=["district_id", "total_valid_votes", "votes_A", "votes_B"])
+
+
+def test_alla_distrikt_nar_allt_ar_raknat_ar_det_raraknat():
+    """Distrikt utan jämförelse (3) räknas med: inget kvarstående fel när allt är räknat."""
+    base = _d([(1, 100, 50, 50), (2, 100, 40, 60)])
+    counted = _d([(1, 100, 60, 40), (2, 100, 50, 50), (3, 200, 20, 180)])
+    r = nowcast_all_districts(counted, base, 3, TWO_PARTIES)
+    assert r["A"] == pytest.approx(130 / 400)
+    assert r["coverage"] == pytest.approx(1.0)
+
+
+def test_alla_distrikt_utan_ojamforbara_ar_delta_metoden():
+    base = _d([(1, 100, 50, 50), (2, 300, 90, 210)])
+    counted = _d([(1, 100, 60, 40)])
+    r, old = nowcast_all_districts(counted, base, 2, TWO_PARTIES), compute_nowcast(counted, base, TWO_PARTIES)
+    assert r["A"] == pytest.approx(old["A"]) and r["coverage"] == pytest.approx(0.25)
+
+
+def test_alla_distrikt_skattar_ojamforbara_glidande():
+    """Hälften av de ojämförbara räknade: resten får medelvärdet av deras andel och delta-metodens."""
+    base = _d([(1, 100, 50, 50)])
+    counted = _d([(1, 100, 50, 50), (2, 100, 10, 90)])
+    r = nowcast_all_districts(counted, base, 3, TWO_PARTIES)
+    assert r["A"] == pytest.approx((50 + 10 + 100 * (0.5 * 0.5 + 0.5 * 0.1)) / 300)
+    assert r["A"] + r["B"] == pytest.approx(1.0)
+
+
+def test_alla_distrikt_kantfall():
+    base = _d([(1, 100, 50, 50), (2, 100, 30, 70)])
+    assert nowcast_all_districts(base.iloc[:0], base, 3, TWO_PARTIES)["A"] == pytest.approx(0.4)
+    only_other = nowcast_all_districts(_d([(9, 100, 80, 20)]), base, 3, TWO_PARTIES)
+    assert only_other["A"] == pytest.approx((80 + 200 * 0.4) / 300)
+
+
+def test_valnatten_2026_ratt_majoritet_och_lagre_fel():
+    """Regression: från 21.50 har S+V+MP+C egen majoritet, som i slutresultatet (176–173)."""
+    from datetime import datetime
+
+    from mandatorn_model.seats import allocate_all_mandates
+    from mandatorn_model.valnatt import _load_valnatt_2026, _valnatt_state, _valnatt_times
+
+    df = _load_valnatt_2026()
+    states = {t: _valnatt_state(df, t) for t in _valnatt_times()}
+    for t, s in states.items():
+        if t >= datetime(2026, 9, 13, 21, 50):
+            seats = allocate_all_mandates({p: s["nowcast"][p] * 100 for p in PARTIES})["total"]
+            assert sum(seats[p] for p in ("S", "V", "MP", "C")) >= 175, t
+    assert sum(s["mae_nowcast"] for s in states.values()) / len(states) < 0.17
+    assert states[max(states)]["mae_nowcast"] < 0.07

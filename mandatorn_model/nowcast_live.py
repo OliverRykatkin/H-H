@@ -28,7 +28,7 @@ from mandatorn_model import contracts as C
 from mandatorn_model.constants import BLOC_PARTIES, PARTIES
 from mandatorn_model.election import EU2029, PROFILES, RD2026, ElectionProfile
 from mandatorn_model.eu_seats import allocate_eu
-from mandatorn_model.nowcast import compute_nowcast
+from mandatorn_model.nowcast import nowcast_all_districts
 from mandatorn_model.seats import allocate_all_mandates
 from mandatorn_model.storage import PrefixedStorage, Storage, storage_from_uri
 
@@ -171,7 +171,7 @@ class ReplaySource:
 def compute_state(snap: Snapshot, election: str, baseline_year: int) -> C.NowcastLive:
     base_ids = set(snap.baseline["district_id"])
     comparable = snap.counted[snap.counted["district_id"].isin(base_ids)]
-    nc = compute_nowcast(comparable[COLS], snap.baseline[COLS], PARTIES)
+    nc = nowcast_all_districts(snap.counted[COLS], snap.baseline[COLS], snap.n_total, PARTIES)
     total = float(snap.counted["total_valid_votes"].sum())
     raw = {p: float(snap.counted[f"votes_{p}"].sum()) / total for p in PARTIES} if total else {p: nc[p] for p in PARTIES}
     alloc = allocate_all_mandates({p: nc[p] * 100 for p in PARTIES})
@@ -192,7 +192,7 @@ def compute_state_eu(snap: Snapshot, election: str, baseline_year: int, profile:
     """Som compute_state, men med EU:s mandatregler (en riksvalkrets, 4 %, inga block)."""
     base_ids = set(snap.baseline["district_id"])
     comparable = snap.counted[snap.counted["district_id"].isin(base_ids)]
-    nc = compute_nowcast(comparable[COLS], snap.baseline[COLS], PARTIES)
+    nc = nowcast_all_districts(snap.counted[COLS], snap.baseline[COLS], snap.n_total, PARTIES)
     total = float(snap.counted["total_valid_votes"].sum())
     raw = {p: float(snap.counted[f"votes_{p}"].sum()) / total for p in PARTIES} if total else {p: nc[p] for p in PARTIES}
     # Nowcastens andelar gäller alla giltiga röster (övriga ingår), så spärrbasen är 1.

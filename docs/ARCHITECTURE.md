@@ -168,7 +168,7 @@ Varning: GitHub stänger av schemalagda workflows efter 60 dagar utan aktivitet 
 
 - **Tjänst:** `mandatorn_model/nowcast_live.py` körs som Fly-appen `mandatorn-nowcast` (region `arn`, `deploy/nowcast/`). Den gör följande i en loop:
   1. Läser `index.md5`. Har den preliminära RD-filen ändrats hämtas den och verifieras med md5.
-  2. Kör `compute_nowcast` och mandaten enligt vallagen.
+  2. Kör `nowcast_all_districts` (DECISIONS D27) och mandaten enligt vallagen.
   3. Publicerar en release med `mode: nowcast` direkt till det publika manifestet. Ingen fördröjning (DECISIONS D4).
 - **Releasen** bygger vidare på senaste prognosreleasen: samma filer plus `nowcast.json` (kontrakt `NowcastLive`). Sajtens övriga sidor fungerar därför hela natten. Klienten pollar manifestet var 45:e sekund i nowcast-läge.
 - **Baslinjen** är förra valets slutresultat per distrikt (`data/baseline_districts_<år>.csv.gz`). Den mappas till nya distrikt via `valdistriktskodForegaendeVal`: sammanslagningar summeras och delningar fördelas lika.

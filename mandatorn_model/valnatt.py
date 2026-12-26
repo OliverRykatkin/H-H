@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import datetime
 from datetime import timedelta
 from mandatorn_model.nowcast import PARTIES as NOWCAST_PARTIES
-from mandatorn_model.nowcast import compute_nowcast
+from mandatorn_model.nowcast import nowcast_all_districts
 import numpy as np
 import pandas as pd
 from mandatorn_model.constants import (
@@ -38,8 +38,7 @@ def _valnatt_state(df: pd.DataFrame, t: datetime) -> dict:
     baseline = cmp[["district_id", "base_total_valid_votes"] + [f"base_{c}" for c in vote_cols]]
     baseline.columns = ["district_id", "total_valid_votes"] + vote_cols
     counted = df[df["reported_at"] <= t]
-    counted_cmp = counted[counted["comparable"]][["district_id", "total_valid_votes"] + vote_cols]
-    nowcast = compute_nowcast(counted_cmp, baseline, NOWCAST_PARTIES)
+    nowcast = nowcast_all_districts(counted[["district_id", "total_valid_votes"] + vote_cols], baseline, len(df), NOWCAST_PARTIES)
     total = counted["total_valid_votes"].sum()
     raw = (
         {p: counted[f"votes_{p}"].sum() / total for p in NOWCAST_PARTIES}

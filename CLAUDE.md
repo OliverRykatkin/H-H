@@ -9,7 +9,7 @@ mandatprognos inför riksdagsvalet 2030, plus en egen kedja för EU-valet 2029.
 - **Labbet:** `app.py` är den gamla Streamlit-appen. Den är inte den publika sajten; Google Cloud Run kör
   den bara om billing är påslaget (avstängt 2026-12-01).
 
-Beslut och bakgrund finns i `docs/`: DECISIONS (D1–D26), ARCHITECTURE, ASSUMPTIONS, PARITY, RUNBOOK (valnatten), EU2029.
+Beslut och bakgrund finns i `docs/`: DECISIONS (D1–D27), ARCHITECTURE, ASSUMPTIONS, PARITY, RUNBOOK (valnatten), EU2029.
 
 ## Flödet
 
@@ -64,7 +64,8 @@ app.py                  Streamlit-labbet, bara UI ovanpå mandatorn_model
 - **Simulering:** 10 000 dragningar med horisontterm (`HORIZON_K`) fram till `NEXT_ELECTION` (2030-09-08).
   Punktprognosen gäller "om det vore val i dag"; sannolikheterna gäller valdagen 2030.
 - **Block (D25):** Rödgröna (S, V, MP), Regeringspartierna (M, KD, L, C) och SD. Arkivet 2026 använder `BLOC_PARTIES_TIDO`.
-- **Nowcast:** förändringen mot förra valet i räknade distrikt skrivs fram till oräknade. Baslinje 2030:
+- **Nowcast:** förändringen mot förra valet i räknade distrikt skrivs fram till oräknade; räknade distrikt ingår som de är
+  (`nowcast_all_districts`, D27). Baslinje 2030:
   `data/baseline_districts_2026.csv.gz`, mappad med `align_baseline`. Drift: `docs/RUNBOOK.md`.
 
 Kända begränsningar: lokal variation fångas inte, institutvikterna bygger på ett enda val, mätningar från samma

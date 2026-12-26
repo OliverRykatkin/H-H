@@ -116,6 +116,59 @@ def compute_nowcast(
     return final_shares
 
 
+def nowcast_all_districts(
+    counted: pd.DataFrame,
+    baseline: pd.DataFrame,
+    n_total: int,
+    parties: list[str] = PARTIES,
+) -> dict:
+    """Nationell prognos där alla räknade röster ingår som de är och bara resten skattas (DECISIONS D27).
+
+    `compute_nowcast` ser bara distrikt som kan jämföras med förra valet (80 % av distrikten 2026)
+    och har därför ett fel som finns kvar när allt är räknat. Här skattas oräknade distrikt så här:
+      - jämförbara: baslinjens andel + förändringen i räknade jämförbara distrikt (samma delta som i
+        `compute_nowcast`), med rösterna uppräknade med röstförändringen i de räknade
+      - ej jämförbara: räknade ej jämförbara distrikts andelar, vägda mot `compute_nowcast` efter hur stor
+        del av dem som räknats; storleken är deras medelstorlek hittills
+
+    Args:
+        counted: ALLA räknade distrikt, även de som saknas i `baseline`.
+        baseline: baslinjevalet för de jämförbara distrikten.
+        n_total: antal distrikt som ska räknas.
+
+    Returns: {party: andel}, 'coverage' (räknade röster / beräknat totalt antal) och 'deltas'.
+    """
+    parties = list(parties)
+    is_cmp = counted["district_id"].isin(set(baseline["district_id"]))
+    cmp, other = counted[is_cmp], counted[~is_cmp]
+    comparable = compute_nowcast(cmp, baseline, parties)
+    total = float(counted["total_valid_votes"].sum())
+    if total <= 0:
+        return comparable
+
+    in_counted = baseline["district_id"].isin(set(cmp["district_id"]))
+    base_c, base_u = baseline[in_counted], baseline[~in_counted]
+    base_c_total, base_u_total = float(base_c["total_valid_votes"].sum()), float(base_u["total_valid_votes"].sum())
+    growth = float(cmp["total_valid_votes"].sum()) / base_c_total if base_c_total else 1.0
+    votes_u = base_u_total * growth
+
+    n_other_left = max(0, int(n_total) - len(counted) - len(base_u))
+    other_total = float(other["total_valid_votes"].sum())
+    mean_size = other_total / len(other) if other_total else total / len(counted)
+    votes_other = n_other_left * mean_size
+    w = len(other) / (len(other) + n_other_left) if other_total else 0.0
+
+    projected = total + votes_u + votes_other
+    result: dict = {}
+    for p in parties:
+        share_u = float(base_u[f"votes_{p}"].sum()) / base_u_total + comparable["deltas"][p] if base_u_total else 0.0
+        share_other = (1 - w) * comparable[p] + (w * float(other[f"votes_{p}"].sum()) / other_total if w else 0.0)
+        result[p] = (float(counted[f"votes_{p}"].sum()) + share_u * votes_u + share_other * votes_other) / projected
+    result["coverage"] = total / projected
+    result["deltas"] = comparable["deltas"]
+    return result
+
+
 def modified_sainte_lague(
     votes: dict, n_seats: int = RIKSDAG_TOTAL_SEATS, first_divisor: float = 1.2
 ) -> dict:
