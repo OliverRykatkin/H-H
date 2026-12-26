@@ -36,7 +36,7 @@ const electionDate = a?.electionDate ?? (year === 2022 ? "2022-09-11" : `${year}
 const ingress = sentences([
   `Riksdagsvalet ${year} hölls den ${dateSv(electionDate)}`,
   `${winner.b} fick ${winner.seats} av 349 mandat`,
-  ...(mae != null ? [`En vecka före valet låg Mandatorns skattning i genomsnitt ${pct(mae).replace(" %", "")} procentenheter från utfallet per parti`] : []),
+  ...(mae != null ? [`En vecka före valet låg Mandatorns skattning i genomsnitt ${formatNumber(mae)} procentenheter från utfallet per parti`] : []),
 ]);
 const description = a ? `Mandatorns prognos inför riksdagsvalet ${year} jämförd med utfallet.` : `Riksdagsvalet ${year}: officiellt resultat per parti och valkrets.`;
 ---

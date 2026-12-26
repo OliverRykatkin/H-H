@@ -22,7 +22,7 @@ function textColor(hex: string) {
         <div class={seats[p] < 33 ? "slim" : undefined} title={`${partyName(p)}: ${seats[p]}`} style={`flex:${seats[p]} 0 0;background:${PARTY_COLORS[p]};display:flex;align-items:center;justify-content:center;color:${textColor(PARTY_COLORS[p])};font-weight:700;font-size:0.8rem;white-space:nowrap`}>{seats[p] >= 12 ? <span>{p} <span class="n">{seats[p]}</span></span> : ""}</div>
       ))}
     </div>
-    <div aria-hidden="true" style={`position:absolute;top:-4px;bottom:-4px;left:${(175 / TOTAL_SEATS) * 100}%;border-left:2px dashed #111`}></div>
+    <div class="maj" aria-hidden="true" style={`left:${(175 / TOTAL_SEATS) * 100}%`}></div>
   </div>
   {caption && <figcaption class="small muted">{caption}</figcaption>}
 </figure>

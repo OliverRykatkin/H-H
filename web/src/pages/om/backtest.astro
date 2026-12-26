@@ -4,7 +4,7 @@ import LineChart from "../../components/LineChart.astro";
 import { PARTIES } from "@contracts/constants";
 import { backtests, weekError } from "../../lib/backtest";
 import { formatNumber } from "../../lib/text/grammar";
-import { partyName } from "../../lib/format";
+import { dateSv, partyName } from "../../lib/format";
 
 const data = backtests();
 const fmt = (v: number) => formatNumber(v, 2);
@@ -25,7 +25,7 @@ const description = "Hur träffsäker Mandatorns modell hade varit inför riksda
         ]} />
       <div class="table-scroll">
         <table>
-          <caption>Skattning {d.week[0].date} ({d.week[0].daysBefore} dagar före valet) mot resultatet, andel av alla giltiga röster (procent). Övriga partier antas ha samma andel som i valet.</caption>
+          <caption>Skattning {dateSv(d.week[0].date)} ({d.week[0].daysBefore} dagar före valet) mot resultatet, andel av alla giltiga röster (procent). Övriga partier antas ha samma andel som i valet.</caption>
           <thead><tr><th>Parti</th><th class="r">Skattning</th><th class="r">Resultat</th><th class="r">Fel (pe)</th></tr></thead>
           <tbody>
             {PARTIES.map((p) => {

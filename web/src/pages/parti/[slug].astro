@@ -6,7 +6,7 @@ import EntityBiasTable from "../../components/EntityBiasTable.astro";
 import EntityPollTable from "../../components/EntityPollTable.astro";
 import { PARTIES, PARTY_COLORS, BASELINE_YEAR, NEXT_ELECTION_YEAR } from "@contracts/constants";
 import * as D from "../../lib/data";
-import { pct, signed, signedInt, partyName, slugify, changeClass, dateSv, fieldPeriod } from "../../lib/format";
+import { pct, range, signed, signedInt, partyName, slugify, changeClass, dateSv, fieldPeriod } from "../../lib/format";
 import { partyIngress } from "../../lib/text/ingress";
 import { displayPct } from "../../lib/text/scale";
 
@@ -31,12 +31,13 @@ const partyPolls = polls.filter((p) => p.shares[code] != null);
 const latest = new Map<string, (typeof polls)[number]>();
 for (const p of partyPolls) if (!latest.has(p.institute)) latest.set(p.institute, p);
 const bias = D.institutes().bias.filter((b) => b.party === code);
-const pZeroFixed = (c: (typeof consts)[number]) => c.seatDistribution?.[code]?.["0"] ?? null;
+// Fördelningen innehåller bara utfall som förekommit: saknas "0" fick partiet mandat i varje simulering.
+const pZeroFixed = (c: (typeof consts)[number]) => { const d = c.seatDistribution?.[code]; return d ? d["0"] ?? 0 : null; };
 const description = `${name} i Mandatorns prognos: ${pct(est.share)} i dag, ${seats.total} mandat om det vore val i dag, ${displayPct(sp.pAboveThreshold)} sannolikhet att klara spärren ${NEXT_ELECTION_YEAR}.`;
 const jsonLd = { "@context": "https://schema.org", "@type": "PoliticalParty", name, alternateName: code, url: new URL(Astro.url.pathname, Astro.site).href };
 ---
 <Layout title={name} description={description} jsonLd={jsonLd}>
-  <p class="small"><a href="/partier/">Partier</a> /</p>
+  <p class="small"><a href="/partier/">Partier</a> › {name}</p>
   <h1><span class="swatch" style={`background:${PARTY_COLORS[code]}`}></span>{name}</h1>
   <Ingress text={partyIngress(code, nat, sim)} live={`party:${code}`} />
 
@@ -44,7 +45,7 @@ const jsonLd = { "@context": "https://schema.org", "@type": "PoliticalParty", na
     <div class="card metric">
       <div class="label">Stöd i dag</div>
       <div class="value">{pct(est.share)}</div>
-      <div class="sub">90 % intervall {band ? `${pct(band.p5)}–${pct(band.p95)}` : "–"}</div>
+      <div class="sub">90&nbsp;% intervall {band ? `${range(band.p5 as number, band.p95 as number)}\u00a0%` : "–"}</div>
     </div>
     <div class="card metric">
       <div class="label">Förändring sedan valet {BASELINE_YEAR}</div>
@@ -59,7 +60,7 @@ const jsonLd = { "@context": "https://schema.org", "@type": "PoliticalParty", na
     <div class="card metric">
       <div class="label">Klarar spärren {NEXT_ELECTION_YEAR}</div>
       <div class="value">{displayPct(sp.pAboveThreshold)}</div>
-      <div class="sub">Mandat i valet: {sp.p5}–{sp.p95} (90 %), median {sp.median}</div>
+      <div class="sub">Mandat i valet: {sp.p5}–{sp.p95} (90&nbsp;%), median {sp.median}</div>
     </div>
   </section>
 

@@ -1,6 +1,6 @@
 ---
 /** Enkel statisk linjegraf: serier över datum, valfri referenslinje, slutmarkörer och namn vid linjernas slut. */
-import { dateSv } from "../lib/format";
+import { dateSv, monthYear } from "../lib/format";
 import { formatNumber } from "../lib/text/grammar";
 import { CHART_W as W, pctX, spread } from "../lib/chart";
 interface Series { key: string; label: string; /** Kortnamn på smala skärmar. */ short?: string; color: string; values: (number | null)[]; final?: number | null }
@@ -47,7 +47,7 @@ const longestShort = Math.max(...series.map((s) => short(s).length));
     </svg>
     <div class="plot-text" aria-hidden="true">
       {ticks.map((v) => <span class="yt" style={`top:${y(v)}px`}>{formatNumber(v, yMax - yMin < 5 ? 1 : 0)}</span>)}
-      {months.map((d, i) => <span class={`xt${i % 2 ? " alt" : ""}`} style={`left:${pctX(x(d))}`}>{d.slice(2, 7)}</span>)}
+      {months.map((d, i) => <span class={`xt${i % 2 ? " alt" : ""}`} style={`left:${pctX(x(d))}`}>{monthYear(d)}</span>)}
       {series.filter((s) => s.final != null).map((s) => <span class="final" style={`top:${y(s.final as number)}px;--c:${s.color}`}></span>)}
       {labels.map((l) => (
         <span class="end" style={`top:${l.ly}px;--c:${l.s.color}`}><span class="full">{l.s.label}</span><span class="abbr">{short(l.s)}</span> <b>{formatNumber(l.v, unit === "%" ? (yMax === 100 ? 0 : 1) : 2)}</b></span>

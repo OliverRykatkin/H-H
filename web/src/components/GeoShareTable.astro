@@ -1,7 +1,7 @@
 ---
 /** Röstandelar i ett område: baslinjevalet mot prognosen nu, med valfritt 90 %-intervall och stapel. */
 import { PARTIES, PARTY_COLORS, BASELINE_YEAR } from "@contracts/constants";
-import { pct, signed, changeClass, partyName } from "../lib/format";
+import { pct, range, signed, changeClass, partyName } from "../lib/format";
 
 interface Props {
   caption: string;
@@ -34,7 +34,7 @@ const w = (v: number) => `${(v / max) * 100}%`;
           <th scope="row"><span class="swatch" style={`background:${PARTY_COLORS[p]}`}></span>{partyName(p)}</th>
           <td class="r">{pct(baseline[p])}</td>
           <td class="r"><strong>{pct(now[p])}</strong></td>
-          {p5 && p95 && <td class="r small">{pct(p5[p])}–{pct(p95[p])}</td>}
+          {p5 && p95 && <td class="r small">{range(p5[p], p95[p])}</td>}
           <td class={`r ${changeClass((now[p] ?? 0) - (baseline[p] ?? 0))}`}>{signed((now[p] ?? 0) - (baseline[p] ?? 0))}</td>
           <td class="bar-col" aria-hidden="true">
             <div class="bars">

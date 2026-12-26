@@ -28,7 +28,7 @@ const description = `Mandatprognos för EU-valet ${year}: ${parties.map((p) => `
   </p>
   <p class="small muted">Punktprognos för {dateSv(nat.referenceDate)}. Intervallen gäller valdagen ({formatInteger(nat.daysLeft)} dagar kvar). Spärr: {Math.round(nat.threshold * 100)} procent i hela landet.</p>
 
-  <EuSeatBar seats={nat.seats} total={nat.seatsTotal} caption="Om det vore val i dag. Streckad linje = hälften av mandaten." />
+  <EuSeatBar seats={nat.seats} total={nat.seatsTotal} caption="Om det vore val i dag. Strecken ovanför och under stapeln = hälften av mandaten." />
 
   <h2>Mandat och stöd per parti</h2>
   <div class="table-scroll">

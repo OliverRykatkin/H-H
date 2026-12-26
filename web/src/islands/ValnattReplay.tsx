@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { formatInteger, formatNumber } from "../lib/text/grammar";
 import type { Manifest, ValnattState } from "@contracts/contracts";
-import { PARTIES, PARTY_COLORS, PARTY_NAMES } from "@contracts/constants";
+import { PARTIES, PARTY_COLORS, PARTY_NAMES, TOTAL_SEATS } from "@contracts/constants";
 import { fetchManifest, fetchVerified } from "../lib/client/release";
 import { valnattIngress } from "../lib/text/ingress";
+import { MAJORITY, coalitionSummary, type CoalitionRow } from "../lib/valnattCoalitions";
 
-interface Props { times: string[]; initialTime: string; initial: ValnattState }
+interface Props { times: string[]; initialTime: string; initial: ValnattState; coalitions: CoalitionRow[] }
 
 // Handskriven formatering (lib/text/grammar): samma tecken i Node och webbläsare → ingen hydreringsdiff.
 const fmt1 = { format: (v: number) => formatNumber(v, 1) };
 const fmt2 = { format: (v: number) => formatNumber(v, 2) };
 const label = (hhmm: string) => `${hhmm.slice(0, 2)}.${hhmm.slice(2)}`;
 
-export default function ValnattReplay({ times, initialTime, initial }: Props) {
+export default function ValnattReplay({ times, initialTime, initial, coalitions }: Props) {
   const [idx, setIdx] = useState(Math.max(0, times.indexOf(initialTime)));
   const [state, setState] = useState<ValnattState>(initial);
   const [error, setError] = useState<string | null>(null);
@@ -57,6 +58,33 @@ export default function ValnattReplay({ times, initialTime, initial }: Props) {
           <div className="card metric"><div className="label">Fel, nowcast</div><div className="value">{fmt2.format(state.maeNowcast)} pe</div><div className="sub">snitt per parti</div></div>
         </div>
       </div>
+      {coalitions.length > 0 && (
+        <>
+          <h3>Regeringsalternativens mandat klockan {label(times[idx])}</h3>
+          <p>{coalitionSummary(times, coalitions)}</p>
+          <div className="table-scroll">
+            <table className="coalitions">
+              <caption>Fetstil = egen majoritet (minst {MAJORITY} mandat). ”Från” betyder rätt därefter ända till slutet, ”bara” att träffen var tillfällig. Läget räknas var tionde minut.</caption>
+              <thead><tr><th scope="col">Regering</th><th scope="col" className="r">Nowcast</th><th scope="col" className="bar"><span className="visually-hidden">Stapel</span></th><th scope="col" className="r">Utfall</th><th scope="col">Rätt om majoritet</th><th scope="col">Exakt mandattal</th></tr></thead>
+              <tbody>
+                {coalitions.map((c) => {
+                  const n = c.seats[idx], maj = n >= MAJORITY;
+                  return (
+                    <tr key={c.parties} className={c.main ? "main" : undefined}>
+                      <th scope="row">{c.name === c.parties ? c.name : <>{c.name}<span className="small muted ps">{c.parties}</span></>}</th>
+                      <td className="r">{maj ? <strong>{n}</strong> : n}</td>
+                      <td className="bar" aria-hidden="true"><div><span className={maj ? "fill maj-yes" : "fill"} style={{ width: `${(n / TOTAL_SEATS) * 100}%` }} /><span className="mark" style={{ left: `${(MAJORITY / TOTAL_SEATS) * 100}%` }} /></div></td>
+                      <td className="r">{c.final >= MAJORITY ? <strong>{c.final}</strong> : c.final}</td>
+                      <td className="nowrap">{c.majority}</td>
+                      <td className="nowrap">{c.exact}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
       <figure>
         <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Råräkning, nowcast och slutresultat per parti">
           {[0, 10, 20, 30].filter((v) => v <= yMax).map((v) => (

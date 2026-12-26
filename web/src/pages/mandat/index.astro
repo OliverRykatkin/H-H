@@ -31,7 +31,7 @@ const blocOf = (p: string) => Object.entries(BLOC_PARTIES).find(([, ps]) => (ps 
   </p>
   <p class="small muted">Punktprognos för {dateSv(nat.referenceDate)}. Intervallen nedan gäller valdagen {nat.nextElection.slice(0, 4)} ({formatInteger(sim.horizonDays)} dagar kvar).</p>
 
-  <SeatBar seats={nat.seats} caption={`Om det vore val i dag. Streckad linje = 175 mandat (egen majoritet).`} />
+  <SeatBar seats={nat.seats} caption={`Om det vore val i dag. Strecken ovanför och under stapeln = 175 mandat (egen majoritet).`} />
 
   <section class={`grid grid-${Math.min(nat.blocs.length, 3)}`} aria-label="Block">
     {nat.blocs.map((b) => (

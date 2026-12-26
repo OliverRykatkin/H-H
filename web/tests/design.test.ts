@@ -1,7 +1,7 @@
 /** Talformat, datum, färger och hemicykelns siffror: regler som lätt går sönder när datan ändras. */
 import { describe, expect, test } from "vitest";
 import { BLOC_COLORS, PARTY_COLORS } from "@contracts/constants";
-import { fieldPeriod, signed } from "@/lib/format";
+import { fieldPeriod, monthYear, pct, range, signed } from "@/lib/format";
 import { spread } from "@/lib/chart";
 import { formatInteger, formatNumber } from "@/lib/text/grammar";
 import { HEMI_CX, HEMI_CY, HEMI_DOT, HEMI_NUMBER_Y, hemicycleDots, hemiNumbers } from "@/lib/hemicycle";
@@ -13,6 +13,12 @@ describe("talformat", () => {
     for (const x of [0, 27, 3.12, 1234.56, -0.71]) expect(formatNumber(x)).toBe(f.format(x));
     expect(signed(0.04)).toBe("0,0");
     expect(signed(-1.8)).toBe("−1,8");
+  });
+  test("intervall, procent och axelmånad", () => {
+    expect(range(24.21, 25.8)).toBe("24,2–25,8");
+    expect(range(null, 3)).toBe("–");
+    expect(pct(25)).toBe("25,0\u00a0%");
+    expect(monthYear("2025-09-13")).toBe("sep 2025");
   });
   test("fältperiod", () => {
     const p = (fieldFrom: string | null, fieldTo: string | null) => fieldPeriod({ fieldFrom, fieldTo, published: "2026-12-19" }, "2026");

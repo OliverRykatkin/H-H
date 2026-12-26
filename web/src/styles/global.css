@@ -122,6 +122,8 @@ figcaption { margin-top: var(--space-2); }
 main > p:first-child { margin-top: var(--space-4); }
 @media (max-width: 47.99rem) { .slim .n { display: none; } }
 /* Linjediagram: ytan sträcks, texten är HTML i fast storlek (lib/chart.ts). */
+/* Majoritetsgränsen märks utanför mandatstapeln, så att den inte stryker över en partietikett. */
+.maj { position: absolute; top: -0.55rem; bottom: -0.55rem; width: 2px; margin-left: -1px; background: linear-gradient(var(--c-text) 0.45rem, transparent 0.45rem calc(100% - 0.45rem), var(--c-text) calc(100% - 0.45rem)); }
 .plot { position: relative; margin: 0 var(--gr, 8rem) 0 1.75rem; }
 .plot .chart { height: 100%; overflow: visible; }
 .plot .chart * { vector-effect: non-scaling-stroke; }
@@ -185,3 +187,13 @@ main > p:first-child { margin-top: var(--space-4); }
 tbody.sum td { border-bottom-color: var(--c-border); font-weight: 600; }
 tbody.sum tr:last-child td { border-bottom-color: var(--c-text); }
 .quiet h2 { font-size: var(--fs-lg); }
+
+/* Valnattens regeringsalternativ */
+.coalitions .ps { display: block; font-weight: 400; }
+.coalitions tbody th { text-align: left; }
+.coalitions td.bar { width: 22%; min-width: 7rem; }
+.coalitions .bar div { position: relative; }
+.coalitions .bar .fill { display: block; height: 0.6rem; background: #a9adb3; }
+.coalitions .bar .maj-yes { background: var(--c-text); }
+.coalitions .bar .mark { position: absolute; top: -0.3rem; bottom: -0.3rem; border-left: 2px solid var(--c-accent); }
+@media (max-width: 47.99rem) { .coalitions .bar { display: none; } }

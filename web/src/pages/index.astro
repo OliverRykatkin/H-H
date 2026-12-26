@@ -12,7 +12,7 @@ import { displayPct } from "../lib/text/scale";
 import { BLOC_PARTIES, BLOCS_SINCE, PARTIES, PARTY_COLORS, BASELINE_ELECTION_DATE, BASELINE_YEAR, NEXT_ELECTION_YEAR } from "@contracts/constants";
 import * as D from "../lib/data";
 import { sortBlocs, blocColor } from "../lib/blocOrder";
-import { pct, signed, signedInt, partyName, dateSv, changeClass, fieldPeriod, slugify } from "../lib/format";
+import { pct, range, signed, signedInt, partyName, dateSv, changeClass, fieldPeriod, slugify } from "../lib/format";
 
 const nat = D.national();
 const sim = D.simulation();
@@ -98,7 +98,7 @@ const jsonLd = {
             <tr>
               <td>{b.name}</td>
               <td class="r">{pct(b.share)}</td>
-              <td class="r">{bb ? `${formatNumber(bb.p5 as number)}–${formatNumber(bb.p95 as number)}` : "–"}</td>
+              <td class="r">{range(bb?.p5 as number, bb?.p95 as number)}</td>
               <td class="r">{b.seats}</td>
               {[t?.monthAgo, t?.yearAgo, t?.lastElection].map((v) => <td class={`r ${changeClass(diff(b.share, v))}`}>{signed(diff(b.share, v))}</td>)}
               <td class="r">{pct(t?.lastElection)}</td><td class="r">–</td>
@@ -113,7 +113,7 @@ const jsonLd = {
             <tr>
               <td><span class="swatch" style={`background:${PARTY_COLORS[p]}`}></span><a href={`/parti/${slugify(partyName(p))}/`}>{partyName(p)}</a></td>
               <td class="r">{pct(e.share)}</td>
-              <td class="r">{b ? `${formatNumber(b.p5 as number)}–${formatNumber(b.p95 as number)}` : "–"}</td>
+              <td class="r">{range(b?.p5 as number, b?.p95 as number)}</td>
               <td class="r">{seatsByParty[p]?.total ?? 0}</td>
               {[diff(e.share, t?.monthAgo), diff(e.share, t?.yearAgo), e.change].map((v) => <td class={`r ${changeClass(v)}`}>{signed(v)}</td>)}
               <td class="r">{pct(e.baseline)}</td>

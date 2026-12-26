@@ -29,7 +29,7 @@ const description = `${name} i Mandatorn: träffsäkerhet mot valet ${BASELINE_Y
 const jsonLd = { "@context": "https://schema.org", "@type": "Organization", name, url: new URL(Astro.url.pathname, Astro.site).href };
 ---
 <Layout title={name} description={description} jsonLd={jsonLd}>
-  <p class="small"><a href="/institut/">Institut</a> /</p>
+  <p class="small"><a href="/institut/">Institut</a> › {name}</p>
   <h1>{name}</h1>
   <Ingress text={instituteIngress(name, inst)} live={`institute:${name}`} />
 
