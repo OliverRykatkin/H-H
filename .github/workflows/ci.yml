@@ -50,7 +50,9 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: |
+            web/package-lock.json
+            mcp/package-lock.json
       - run: npm ci
         working-directory: web
       - name: Golden tests (mandat Python↔TS) och mallmotor
@@ -62,6 +64,9 @@ jobs:
       - name: Bygg sajten + prestandabudget, sitemap, OG-bilder
         run: npm run build
         working-directory: web
+      - name: MCP-servern (typer, tester mot releasen, paketering)
+        run: npm ci && npm run check && npm test && npm run build
+        working-directory: mcp
       - name: Lighthouse (mobil) för startsidan och en kommunsida
         run: npx --yes @lhci/cli@0.14 autorun
         working-directory: web

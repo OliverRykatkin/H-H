@@ -7,7 +7,7 @@ mandatprognos inför riksdagsvalet 2030, plus en egen kedja för EU-valet 2029.
 - **Data:** `https://data.mandatorn.se` – versionerade releaser (JSON/CSV) som sajten läser.
 - **GitHub:** `OliverRykatkin/H-H` (publikt), branch `main`.
 
-Beslut och bakgrund finns i `docs/`: DECISIONS (D1–D28), ARCHITECTURE, ASSUMPTIONS, RUNBOOK (valnatten), EU2029.
+Beslut och bakgrund finns i `docs/`: DECISIONS (D1–D29), ARCHITECTURE, ASSUMPTIONS, RUNBOOK (valnatten), EU2029.
 
 ## Flödet
 
@@ -42,6 +42,7 @@ mandatorn_model/        Modellen och publiceringen
 contracts/              Genererat av tools/gen_contracts.py: JSON Schema, TS-typer, constants.ts
                         (verbal_scale.json är handskriven källa)
 web/                    Sajten: Astro 7 (statisk) + React-öar
+mcp/                    MCP-servern (TypeScript): läser releasen, återanvänder mandatkoden i web/. Körs lokalt, inte publicerad
 data/                   Committad valdata (val.se), data/polls/, data/markets/. raw/ och cache/ är gitignored
 tests/                  pytest; golden/ = Valmyndighetens officiella utfall
 tools/                  gen_contracts, build_archive, fetch_golden, dump_seat_cases

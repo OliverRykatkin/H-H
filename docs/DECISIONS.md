@@ -173,3 +173,7 @@ Under simulerad deuteranopi (Machado 2009, avstånd i OKLab × 100) var C och S 
 ### D28. Streamlit-labbet tas bort
 Sajten har ersatt labbet, och Cloud Run är avstängt sedan 2026-12-01.
 **Beslut:** ✅ `app.py`, dess Dockerfile, inställningar och bilder, jämförelseskripten `parity_*` och modellkod som bara labbet använde är borttagna. `candidates.py` är kvar till kandidatlistorna för 2030 (D10). Ersätter D18 och D20. Koden finns i historiken: `git show 44e665b:app.py`. (2026-12-27)
+
+### D29. MCP-server
+AI-verktyg som stöder MCP ska kunna läsa prognosen och räkna mandat enligt vallagen.
+**Beslut:** ✅ En första version för lokal testning i `mcp/`. Den läser bara den publicerade releasen, räknar inget eget utöver mandaten och återanvänder sajtens mandatkod. Varje svar anger datum, källa och licens. Publicering på AWS är ett eget steg och är inte beslutad. (2026-12-27)

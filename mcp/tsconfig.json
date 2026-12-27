@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "ES2023", "module": "ESNext", "moduleResolution": "Bundler", "strict": true,
+    "noUncheckedIndexedAccess": false, "skipLibCheck": true, "noEmit": true, "types": ["node"],
+    "baseUrl": ".", "paths": { "@contracts/*": ["../contracts/ts/*"], "@web/*": ["../web/src/lib/*"] }
+  },
+  "include": ["src/**/*", "tests/**/*"]
+}

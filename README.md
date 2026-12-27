@@ -17,6 +17,7 @@ SwedishPolls ──▶ data/polls/Polls.csv ──▶ kvalitetsgrind ▶ modell 
 | `mandatorn_model/` | Modellen och publiceringen (Python) |
 | `contracts/` | JSON Schema och TypeScript-typer, genererade ur modellen |
 | `web/` | Sajten (Astro och React) |
+| `mcp/` | MCP-server, så att Claude och andra AI-verktyg kan läsa prognosen ([så provar du](mcp/README.md)) |
 | `data/` | Mätningar och valresultat som modellen läser |
 | `infra/` | AWS-resurserna som Terraform |
 | `deploy/nowcast/` | Valnattens live-tjänst på Fly.io |
