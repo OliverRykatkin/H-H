@@ -76,7 +76,7 @@ def allocate_all_mandates(national_est_raw: dict, others: float | None = None) -
     national_est_raw: procent per riksdagsparti. Summerar indata till ~100 tolkas det som
     andel bland de åtta partierna och övriga antas ligga kvar på baslinjevalets nivå
     (BASELINE_OTHERS); summerar det till mindre (t.ex. nowcastens andel av alla röster)
-    är resten övriga. Spärrarna prövas mot andel av samtliga giltiga röster (PARITY A4).
+    är resten övriga. Spärrarna prövas mot andel av samtliga giltiga röster (D6).
     Röster per valkrets = prognostiserad andel × valkretsens giltiga röster i baslinjevalet.
     """
     s8 = {p: max(0.0, float(national_est_raw.get(p, 0.0))) for p in PARTIES}

@@ -84,7 +84,7 @@ def run_simulation(
     above_threshold = {p: 0 for p in PARTIES}
 
     # Dragningarna är andelar bland de åtta partierna; spärren prövas mot andel av alla
-    # giltiga röster med övriga på baslinjevalets nivå (PARITY A4, samma som seats).
+    # giltiga röster med övriga på baslinjevalets nivå (D6, samma som seats).
     scale = (100.0 - BASELINE_OTHERS) / 100.0
     for i in range(n_sims):
         sim = {p: draws[p][i] for p in PARTIES}

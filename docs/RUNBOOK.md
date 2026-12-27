@@ -12,7 +12,7 @@ Live-nowcasten körs som Fly-appen `mandatorn-nowcast` (region `arn`). Den hämt
   Kontrollera att `beta.mandatorn.se/valnatt/` visar live-läget och växlar tillbaka.
 - [ ] **Kontrollera baslinjen.** Filen `data/baseline_districts_<förra valet>.csv.gz` ska finnas och ha alla ordinarie distrikt (`python fetch_valnatt.py --baseline <år>`).
 - [ ] **Kontrollera flödet.** Valmyndighetens tekniska beskrivning för året ska vara läst, och `index.md5` för `val<år>` ska svara.
-- [ ] **Kontrollera kapaciteten.** Se kostnadskalkylen för valnatten i `docs/ARCHITECTURE.md` §9. Höj budgetlarmet tillfälligt (`monthly_budget_usd`) och tröskeln för CloudFront-larmet (`cloudfront_requests_alarm_per_5min`).
+- [ ] **Kontrollera kapaciteten.** Se kostnadskalkylen för valnatten i `docs/ARCHITECTURE.md`. Höj budgetlarmet tillfälligt (`monthly_budget_usd`) och tröskeln för CloudFront-larmet (`cloudfront_requests_alarm_per_5min`).
 - [ ] **Kontrollera hemligheterna.** `fly secrets list -a mandatorn-nowcast` ska visa `OUT`, `AWS_ROLE_ARN` och `DATA_DISTRIBUTION_ID`.
 
 ## Dagen före

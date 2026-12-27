@@ -9,7 +9,7 @@ mandatprognos inför riksdagsvalet 2030, plus en egen kedja för EU-valet 2029.
 - **Labbet:** `app.py` är den gamla Streamlit-appen. Den är inte den publika sajten; Google Cloud Run kör
   den bara om billing är påslaget (avstängt 2026-12-01).
 
-Beslut och bakgrund finns i `docs/`: DECISIONS (D1–D27), ARCHITECTURE, ASSUMPTIONS, PARITY, RUNBOOK (valnatten), EU2029.
+Beslut och bakgrund finns i `docs/`: DECISIONS (D1–D27), ARCHITECTURE, ASSUMPTIONS, RUNBOOK (valnatten), EU2029.
 
 ## Flödet
 

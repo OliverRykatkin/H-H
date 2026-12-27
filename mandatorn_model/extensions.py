@@ -23,7 +23,7 @@ def simulate_constituency_seats(sim: dict) -> dict:
     "fixed": int8-array [n_sims, n_valkretsar, n_partier],
     "total": int16-array [n_sims, n_partier]} — total = fasta + utjämning enligt
     allocate_all_mandates (kan skilja ett mandat från run_simulations nationella
-    snabbfördelning, se docs/PARITY.md A3).
+    snabbfördelning).
     """
     names = list(CONSTITUENCIES)
     n = sim["n_sims"]

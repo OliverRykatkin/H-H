@@ -1,6 +1,8 @@
-# DECISIONS.md: beslut som återstår
+# DECISIONS.md: fattade beslut
 
-Varje punkt har ett förslag. Besluten fattades 2026-10-01: alla förslag godkändes, utom D4. Punkterna D1–D5 efterfrågas i uppdraget. D6–D20 kom fram under inventeringen.
+Varje punkt visar förslaget och beslutet, med datum. D1–D20 beslutades före ombyggnaden till statisk sajt hösten 2026, och texten beskriver läget då. Senare beslut kan ha ersatt delar av dem.
+
+"Uppdraget" och koder som "PARITY A7" och "N1" syftar på två dokument från ombyggnaden som är borttagna. De finns kvar i historiken: `git show 7992fa7:mandatorn_rebuild_prompt.md` och `git show 7992fa7:docs/PARITY.md`.
 
 ---
 

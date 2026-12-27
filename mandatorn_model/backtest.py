@@ -58,7 +58,7 @@ def backtest_house_weights(polls_df: pd.DataFrame, year: int) -> pd.DataFrame:
     """Institutsvikter för backtest av valet `year`, kalibrerade mot valet innan (D19).
 
     Tidigare användes vikter kalibrerade mot facit för samma (eller ett senare) val,
-    vilket gjorde backtesten för optimistisk (PARITY A8).
+    vilket gjorde backtesten för optimistisk.
     """
     from mandatorn_model.constants import ELECTION_2018, ELECTION_2022, NATIONAL_2018, NATIONAL_2022
     from mandatorn_model.polls import compute_house_weights
