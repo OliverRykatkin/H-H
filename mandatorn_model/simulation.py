@@ -1,4 +1,4 @@
-"""mandatorn_model.simulation — utbrutet ordagrant ur app.py (fas 1)."""
+"""mandatorn_model.simulation."""
 from __future__ import annotations
 
 from datetime import datetime

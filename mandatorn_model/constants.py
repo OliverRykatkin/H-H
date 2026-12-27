@@ -1,17 +1,9 @@
-"""mandatorn_model.constants — utbrutet ordagrant ur app.py (fas 1)."""
+"""mandatorn_model.constants."""
 from __future__ import annotations
 
 from datetime import datetime
 from datetime import timedelta
 
-POLLS_URL = (
-    "https://raw.githubusercontent.com/MansMeg/SwedishPolls/master/Data/Polls.csv"
-)
-
-
-GEOJSON_URL = (
-    "https://raw.githubusercontent.com/okfse/sweden-geojson/master/swedish_regions.geojson"
-)
 
 
 CANDIDATES_URL = (
@@ -212,17 +204,6 @@ TREND_ELECTIONS = [(ELECTION_2022, "Val 2022"), (ELECTION_2026, "Val 2026")]
 HORIZON_K = 0.566
 
 
-# ── Kart-URLs ──
-MUNI_GEOJSON_URL = (
-    "https://raw.githubusercontent.com/okfse/sweden-geojson/master/swedish_municipalities.geojson"
-)
-
-
-REGION_GEOJSON_URL = (
-    "https://raw.githubusercontent.com/okfse/sweden-geojson/master/swedish_regions.geojson"
-)
-
-
 # GeoJSON-regionnamn ↔ 2-siffrig länskod (RF-filkod i Valmyndighetens feed).
 # Gotland saknas (region-kommun, inget regionval).
 REGION_NAME_TO_LAN = {
@@ -280,32 +261,6 @@ CONSTITUENCIES_2026 = _ELECTION_2026.get("constituencies", CONSTITUENCIES_2022)
 
 
 CONSTITUENCIES = CONSTITUENCIES_2026  # ny alias för swing/baslinje-uppslag
-
-
-# Kartans 21 län → valkrets(er)
-COUNTY_TO_CONSTITUENCIES = {
-    "Stockholm":      ["Stockholms stad", "Stockholms län"],
-    "Uppsala":        ["Uppsala"],
-    "Södermanland":   ["Södermanland"],
-    "Östergötland":   ["Östergötland"],
-    "Jönköping":      ["Jönköping"],
-    "Kronoberg":      ["Kronoberg"],
-    "Kalmar":         ["Kalmar"],
-    "Gotland":        ["Gotland"],
-    "Blekinge":       ["Blekinge"],
-    "Skåne":          ["Skåne N/Ö", "Skåne S", "Skåne V", "Malmö"],
-    "Halland":        ["Halland"],
-    "Västra Götaland":["Göteborg", "VG Norra", "VG Södra", "VG Västra", "VG Östra"],
-    "Värmland":       ["Värmland"],
-    "Örebro":         ["Örebro"],
-    "Västmanland":    ["Västmanland"],
-    "Dalarna":        ["Dalarna"],
-    "Gävleborg":      ["Gävleborg"],
-    "Västernorrland": ["Västernorrland"],
-    "Jämtland":       ["Jämtland"],
-    "Västerbotten":   ["Västerbotten"],
-    "Norrbotten":     ["Norrbotten"],
-}
 
 
 TOTAL_SEATS = 349

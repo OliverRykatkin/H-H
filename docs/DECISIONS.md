@@ -169,3 +169,7 @@ Under simulerad deuteranopi (Machado 2009, avstånd i OKLab × 100) var C och S 
 ### D27. Nowcasten räknar med alla räknade distrikt
 `compute_nowcast` (metoden från valprognos.se) ser bara distrikt som kan jämföras med förra valet: 80 % av distrikten 2026, 85 % 2022 och 65 % i EU-valet 2024. Räknade röster i övriga distrikt användes aldrig, så felet fanns kvar när allt var räknat. Valnatten 2026 slutade uppspelningen på 174–175 mandat, mot utfallet 176–173.
 **Beslut:** ✅ `nowcast_all_districts`: räknade distrikt ingår som de är och bara de oräknade skattas. Oräknade ej jämförbara distrikt skattas med de räknade ej jämförbara distriktens andelar, vägda mot delta-metoden efter hur stor del av dem som räknats. Ingen brytpunkt behöver väljas. Medelfel per parti över natten (pe), före → efter: 2026 0,21 → 0,16, 2022 0,31 → 0,18, EU 2024 0,35 → 0,20. Alternativ som prövades: gradvis övergång till råräkningen (0,18 / 0,20 / 0,22). Metoden är vald efter valet 2026, vilket sägs på `/valnatt/`. (2026-12-26)
+
+### D28. Streamlit-labbet tas bort
+Sajten har ersatt labbet, och Cloud Run är avstängt sedan 2026-12-01.
+**Beslut:** ✅ `app.py`, dess Dockerfile, inställningar och bilder, jämförelseskripten `parity_*` och modellkod som bara labbet använde är borttagna. `candidates.py` är kvar till kandidatlistorna för 2030 (D10). Ersätter D18 och D20. Koden finns i historiken: `git show 44e665b:app.py`. (2026-12-27)

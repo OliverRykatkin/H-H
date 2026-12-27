@@ -1,4 +1,4 @@
-"""mandatorn_model.valnatt — utbrutet ordagrant ur app.py (fas 1)."""
+"""mandatorn_model.valnatt."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -55,9 +55,3 @@ def _valnatt_state(df: pd.DataFrame, t: datetime) -> dict:
     }
 
 
-def _valnatt_error_curve(df: pd.DataFrame) -> pd.DataFrame:
-    rows = []
-    for t in _valnatt_times():
-        stt = _valnatt_state(df, t)
-        rows.append({"t": t, "Råräkning": stt["mae_raw"], "Nowcast": stt["mae_nowcast"]})
-    return pd.DataFrame(rows)

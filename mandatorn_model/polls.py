@@ -1,21 +1,14 @@
-"""mandatorn_model.polls — utbrutet ordagrant ur app.py (fas 1)."""
+"""mandatorn_model.polls."""
 from __future__ import annotations
 
 from io import StringIO
 import numpy as np
 import pandas as pd
-import requests
 from mandatorn_model.constants import (
     BASELINE,
     BASELINE_ELECTION_DATE,
     PARTIES,
-    POLLS_URL,
 )
-
-def fetch_polls_text(url: str = POLLS_URL) -> str:
-    resp = requests.get(url, timeout=15)
-    resp.raise_for_status()
-    return resp.text
 
 
 def parse_polls(text: str) -> pd.DataFrame:

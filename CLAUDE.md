@@ -6,10 +6,8 @@ mandatprognos inför riksdagsvalet 2030, plus en egen kedja för EU-valet 2029.
 - **Publik sajt:** `https://mandatorn.se` – statisk Astro-sajt på AWS (S3 + CloudFront), källkod i `web/`.
 - **Data:** `https://data.mandatorn.se` – versionerade releaser (JSON/CSV) som sajten läser.
 - **GitHub:** `OliverRykatkin/H-H` (publikt), branch `main`.
-- **Labbet:** `app.py` är den gamla Streamlit-appen. Den är inte den publika sajten; Google Cloud Run kör
-  den bara om billing är påslaget (avstängt 2026-12-01).
 
-Beslut och bakgrund finns i `docs/`: DECISIONS (D1–D27), ARCHITECTURE, ASSUMPTIONS, RUNBOOK (valnatten), EU2029.
+Beslut och bakgrund finns i `docs/`: DECISIONS (D1–D28), ARCHITECTURE, ASSUMPTIONS, RUNBOOK (valnatten), EU2029.
 
 ## Flödet
 
@@ -28,7 +26,7 @@ Flaggar kvalitetsgrinden något publiceras inget och ett issue öppnas; rimliga 
 ## Filstruktur
 
 ```
-mandatorn_model/        Modellen. Får inte importera streamlit.
+mandatorn_model/        Modellen och publiceringen
   constants.py          Partier, färger, block, valdatum, baslinje (läser data/election_2026.json)
   polls.py              Hämtning/parsning av mätningar, institutvikter
   kalman.py             Kalman + RTS-utjämning, ankring i valresultatet
@@ -46,10 +44,9 @@ contracts/              Genererat av tools/gen_contracts.py: JSON Schema, TS-typ
 web/                    Sajten: Astro 7 (statisk) + React-öar
 data/                   Committad valdata (val.se), data/polls/, data/markets/. raw/ och cache/ är gitignored
 tests/                  pytest; golden/ = Valmyndighetens officiella utfall
-tools/                  gen_contracts, build_archive, fetch_golden, dump_seat_cases, parity_*
+tools/                  gen_contracts, build_archive, fetch_golden, dump_seat_cases
 infra/                  Terraform för AWS (prod/staging) · deploy/nowcast/ = Fly-appen för valnatten
 fetch_*.py              Uppdaterar data/ från val.se (körs sällan)
-app.py                  Streamlit-labbet, bara UI ovanpå mandatorn_model
 ```
 
 ## Modellen i korthet
@@ -89,17 +86,16 @@ npm run dev                                 # eller: npm run build (postbuild: s
 
 `MANDATORN_RELEASE_DIR` pekar ut en annan release än `../dist-data`. Uppdatera valdata med
 `fetch_election_2026.py`, `fetch_muni_cache.py` och `fetch_valnatt.py <år>` (`--baseline 2026` för nowcast-baslinjen).
-Streamlit går inte att installera på Windows arm64 (pyarrow/httptools saknar byggen); allt annat fungerar.
 
 ## Viktigt vid ändringar
 
 **Modellen**
-- `sigma_process_per_day` finns i tre funktionssignaturer i `kalman.py` – ändra alla tre.
+- `sigma_process_per_day` finns i två funktionssignaturer i `kalman.py` – ändra båda.
 - Mandatkoden finns i Python (`vallag.py`) och TypeScript (`web/src/lib/seats.ts`) och ska ge identiskt resultat;
   golden tests i `tests/golden/` och `web/tests/` bevakar det.
 - Efter ändring i `constants.py` eller `contracts.py`: kör `python tools/gen_contracts.py`. Kalla inte Pydantic-fält
   `title` – de försvinner i genereringen.
-- Refaktorering som rör `app.py`: jämför med `tools/parity_capture.py` och `parity_compare.py`.
+- Refaktorering som inte ska ändra prognosen: kör `mandatorn_model.publish` före och efter; release-id ska vara samma.
 
 **Sajten**
 - **Tal** formateras bara med `lib/text/grammar` (`formatNumber`, `formatInteger`) eller `lib/format`, som bygger på den.

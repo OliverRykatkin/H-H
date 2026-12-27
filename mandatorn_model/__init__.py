@@ -1,1 +1,1 @@
-"""Mandatorns modell — fri från Streamlit."""
+"""Mandatorns modell och publicering."""

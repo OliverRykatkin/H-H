@@ -9,7 +9,7 @@ Innehåller:
     - Per valkrets: fasta mandat, röstandel per parti, mandat per parti
     - Per kommun: riksdagsröstandel per parti (summa över kommunens valdistrikt)
 
-Filen används av app.py som ny baslinje (NATIONAL_2026 / CONSTITUENCIES_2026)
+Filen används av modellen som baslinje (NATIONAL_2026 / CONSTITUENCIES_2026)
 och som facit för institutvikter och backtesting-korrigering.
 
 Körs en gång efter slutliga resultat publicerats. Om Valmyndigheten korrigerar
@@ -27,7 +27,7 @@ from pathlib import Path
 
 import mandatorn_model.val_feed as vf
 
-# Valmyndighetens valkretsnamn → appens interna namn (kopia från app.py:VALKRETS_MAPPING).
+# Valmyndighetens valkretsnamn → modellens interna namn.
 VALKRETS_MAPPING = {
     "Stockholms kommun":            "Stockholms stad",
     "Stockholms län":               "Stockholms län",

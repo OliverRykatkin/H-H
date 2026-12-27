@@ -20,7 +20,6 @@ SwedishPolls ──▶ data/polls/Polls.csv ──▶ kvalitetsgrind ▶ modell 
 | `data/` | Mätningar och valresultat som modellen läser |
 | `infra/` | AWS-resurserna som Terraform |
 | `deploy/nowcast/` | Valnattens live-tjänst på Fly.io |
-| `app.py` | Streamlit-labbet för egna prototyper, inte den publika sajten |
 
 Mer finns i `docs/`: [arkitektur](docs/ARCHITECTURE.md), [beslut](docs/DECISIONS.md), [antaganden](docs/ASSUMPTIONS.md), [valnatten steg för steg](docs/RUNBOOK.md) och [EU-valet 2029](docs/EU2029.md).
 
@@ -43,8 +42,6 @@ npm run build                        # hela sajten i dist/, med prestandabudget
 ```
 
 Samma indata, referensdatum och seed ger samma release-id. En tidigare dag återskapas med `--reference-date 2026-10-01`.
-
-Labbet startas med `streamlit run app.py`.
 
 ## Drift
 

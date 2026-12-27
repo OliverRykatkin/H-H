@@ -1,4 +1,4 @@
-"""mandatorn_model.margins — utbrutet ordagrant ur app.py (fas 1)."""
+"""mandatorn_model.margins."""
 from __future__ import annotations
 
 from mandatorn_model.constants import (

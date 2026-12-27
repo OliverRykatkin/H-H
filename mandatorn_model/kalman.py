@@ -1,4 +1,4 @@
-"""mandatorn_model.kalman — utbrutet ordagrant ur app.py (fas 1)."""
+"""mandatorn_model.kalman."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -12,7 +12,6 @@ from mandatorn_model.constants import (
     BASELINE_ELECTION_DATE,
     PARTIES,
     PARTIES_WITH_OTHER,
-    PARTY_NAMES,
 )
 
 def aggregate_polls(
@@ -279,106 +278,3 @@ def aggregate_polls_kalman_timeseries(
     return timeseries
 
 
-def kalman_smooth(
-    dates_num: np.ndarray,
-    y_vals: np.ndarray,
-    sigma_obs: float = 1.8,
-    sigma_process_per_day: float = 0.10,
-    extend_to_day: float = None,
-) -> tuple:
-    """
-    Kalman filter (forward pass) + RTS-smoother (bakåtpass) för opinionstrender.
-
-    Modell (diskret, oregelbundna tidssteg):
-      Tillstånd:    x[t] = x[t-1] + w[t],   w[t] ~ N(0, σ_process² · Δt)
-      Observation:  y[t] = x[t]  + v[t],   v[t] ~ N(0, σ_obs²)
-
-    Returnerar tre numpy-arrayer:
-      smooth_y   – smoothad trend (posterior medelvärde) vid 300 jämna utvärderingspunkter
-      smooth_std – posterior standardavvikelse (→ 95 % CI = ±1.96 × smooth_std)
-      eval_days  – tidsaxel (dagar från min) för de 300 punkterna
-    """
-    n = len(dates_num)
-    if n == 0:
-        return np.array([]), np.array([]), np.array([])
-
-    sort_idx = np.argsort(dates_num)
-    t = dates_num[sort_idx].astype(float)
-    y = y_vals[sort_idx].astype(float)
-
-    # ── Framåtgående Kalman-filter ──
-    xf = np.zeros(n)
-    Pf = np.zeros(n)
-
-    xf[0] = y[0]
-    Pf[0] = sigma_obs ** 2
-
-    for i in range(1, n):
-        dt = max(float(t[i] - t[i - 1]), 1.0)
-        Q = sigma_process_per_day ** 2 * dt
-        # Prediktion
-        xp = xf[i - 1]
-        Pp = Pf[i - 1] + Q
-        # Uppdatering
-        K = Pp / (Pp + sigma_obs ** 2)
-        xf[i] = xp + K * (y[i] - xp)
-        Pf[i] = (1.0 - K) * Pp
-
-    # ── RTS-smoother (bakåtpass) ──
-    xs = xf.copy()
-    Ps = Pf.copy()
-
-    for i in range(n - 2, -1, -1):
-        dt = max(float(t[i + 1] - t[i]), 1.0)
-        Q = sigma_process_per_day ** 2 * dt
-        G = Pf[i] / (Pf[i] + Q)
-        xs[i] = xf[i] + G * (xs[i + 1] - xf[i])
-        Ps[i] = Pf[i] + G ** 2 * (Ps[i + 1] - (Pf[i] + Q))
-
-    # ── Interpolera + extrapolera till extend_to_day (t.o.m. idag) ──
-    # För dagar bortom sista observation håller vi filtrets slutvärde
-    # (xs[-1]) konstant och låter osäkerheten växa med processbruset.
-    t_end = max(t.max(), extend_to_day) if extend_to_day is not None else t.max()
-    eval_days = np.linspace(t.min(), t_end, 300)
-
-    # Interpolera inom observationsperioden; clip ger sista värdet för extrapolation
-    smooth_y = np.interp(eval_days, t, xs)
-
-    # Osäkerhet: interpolera inom perioden, öka kvadratiskt utanför (random walk)
-    smooth_std_interp = np.interp(eval_days, t, Ps)
-    dt_beyond = np.maximum(eval_days - t.max(), 0.0)
-    smooth_std_total = smooth_std_interp + sigma_process_per_day ** 2 * dt_beyond
-    smooth_std = np.sqrt(np.maximum(smooth_std_total, 0.0))
-
-    return smooth_y, smooth_std, eval_days
-
-
-def build_trend_data(timeseries: dict) -> pd.DataFrame:
-    """
-    Returnerar en DataFrame med Kalman-smoothade dagliga estimat per parti,
-    samma data som visas i trendgrafen. Används för nedladdning.
-    Kolumner: Datum, M (%), L (%), C (%), KD (%), S (%), V (%), MP (%), SD (%)
-
-    timeseries: output från aggregate_polls_kalman_timeseries()
-    """
-    series: dict = {}
-
-    for p in PARTIES:
-        ts = timeseries.get(p)
-        if ts is None:
-            continue
-        eval_dates = pd.to_datetime(ts["eval_dates"]).round("D")
-        smooth_y = np.array(ts["smooth_y"])
-        s = pd.Series(smooth_y, index=eval_dates).rename(PARTY_NAMES.get(p, p))
-        s = s[~s.index.duplicated(keep="last")]
-        series[p] = s
-
-    if not series:
-        return pd.DataFrame()
-
-    result = pd.DataFrame(series)
-    result.index.name = "Datum"
-    result.index = pd.to_datetime(result.index).strftime("%Y-%m-%d")
-    result.columns = [PARTY_NAMES.get(c, c) + " (%)" for c in result.columns]
-    result = result.round(2)
-    return result.reset_index()

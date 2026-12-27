@@ -17,8 +17,6 @@ Beslut står i `DECISIONS.md`, antaganden i `ASSUMPTIONS.md` och filstrukturen i
    Webbläsare:     förrenderad HTML ──hämtar──► manifest.json ──► hashade JSON-filer (SHA-256 kontrolleras)
 ```
 
-Streamlit-labbet (`app.py`) importerar samma modellpaket, men den publika sajten är inte beroende av det.
-
 ## Releaser
 
 `python -m mandatorn_model.publish` kör modellen och skriver en release. Alla JSON-filer valideras mot kontrakten (`mandatorn_model/contracts.py`) och skrivs kanoniskt: sorterade nycklar och fyra decimaler.
@@ -111,5 +109,4 @@ Inventerat 2026-10-01. Ingen av källorna kräver dela lika eller förbjuder vid
 | MansMeg/SwedishPolls | opinionsmätningarna | CC0. Institutens egna villkor: se D7. |
 | Valmyndigheten, resultatfiler | baslinje, kommun- och regionval, valnatten | Fri användning, källan ska anges |
 | Valmyndigheten, kandidatdata | kandidater och invalda | Fri användning med angiven källa. Personuppgifter: se D8. |
-| okfse/sweden-geojson | kommunernas och regionernas namn i labbet | Ingen licensfil. Används inte för kartor på sajten (D9, D23). |
 | Polymarket | extern jämförelse, aldrig indata till modellen | – |

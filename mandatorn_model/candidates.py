@@ -1,4 +1,4 @@
-"""mandatorn_model.candidates — utbrutet ordagrant ur app.py (fas 1)."""
+"""mandatorn_model.candidates."""
 from __future__ import annotations
 
 from io import StringIO

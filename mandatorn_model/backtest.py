@@ -1,4 +1,4 @@
-"""mandatorn_model.backtest — utbrutet ordagrant ur app.py (fas 1)."""
+"""mandatorn_model.backtest."""
 from __future__ import annotations
 
 from datetime import datetime

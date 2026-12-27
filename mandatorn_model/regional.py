@@ -1,4 +1,4 @@
-"""mandatorn_model.regional — utbrutet ordagrant ur app.py (fas 1)."""
+"""mandatorn_model.regional."""
 from __future__ import annotations
 
 import pandas as pd

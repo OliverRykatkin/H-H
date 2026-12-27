@@ -18,8 +18,6 @@ data/cache/
 tests/
 .pytest_cache/
 
-.streamlit/secrets.toml
-
 .DS_Store
 Thumbs.db
 
